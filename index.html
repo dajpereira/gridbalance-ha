@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>GridBalance HA · Simulador</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="gridbalance.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-ev" viewBox="0 0 24 24"><path d="M4 10l2-5h12l2 5m-16 0h16l2 3v5H2v-5zM4 18v2m16-2v2M5 14h2m10 0h2"/></symbol>
+    <symbol id="i-bat" viewBox="0 0 24 24"><rect x="2" y="6" width="17" height="12" rx="2"/><path d="M22 10v4M11 9l-2 3h3l-2 3"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 10-13h-8z"/></symbol>
+    <symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 13.5A9 9 0 0 1 10.5 3.2a9 9 0 1 0 10.3 10.3z"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <div class="brand"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#103f38"/><path d="M7 23h5l5-13 4 16 4-11h4" fill="none" stroke="#adf49e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>GridBalance <b>HA</b></div>
+    <span class="version">v0.1.0</span>
+    <div class="actions"><span class="offline" data-i="offline"></span><button id="lang" type="button">EN</button>
+    <button id="export" class="primary" type="button"><svg><use href="#i-export"/></svg><span data-i="export"></span></button>
+    <div class="themes">
+      <button id="light" type="button" aria-label="Tema claro"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+      <button id="dark" type="button" aria-label="Tema escuro"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div></div>
+  </div></header>
+  <main class="wrap">
+    <noscript>Ativa JavaScript para simular. Enable JavaScript to run the simulation.</noscript>
+    <div class="intro"><div><h1 data-i="title"></h1><p data-i="sub"></p></div>
+      <label class="picker"><span data-i="profile"></span><select id="profile">
+        <option value="steady" data-i="steadyProfile"></option>
+        <option value="peaks" data-i="peakProfile" selected></option>
+        <option value="outage" data-i="outageProfile"></option>
+      </select></label>
+    </div>
+    <div class="layout">
+      <section class="panel controls">
+        <div class="row"><h2><svg><use href="#i-controls"/></svg><span data-i="settings"></span></h2>
+          <button type="button" class="reset" id="reset"><svg><use href="#i-back"/></svg><span data-i="reset"></span></button></div>
+        <fieldset><legend data-i="priority"></legend>
+          <div class="tabs">
+            <label><input type="radio" name="priority" value="auto" checked><span data-i="auto"></span></label>
+            <label><input type="radio" name="priority" value="ev"><span data-i="ev"></span></label>
+            <label><input type="radio" name="priority" value="battery"><span data-i="battery"></span></label>
+          </div>
+        </fieldset>
+        <div id="sliders"></div>
+        <label class="switch"><span data-i="enabled"></span><input id="enabled" type="checkbox" checked></label>
+        <details id="more"><summary data-i="advanced"></summary><div id="advanced"></div></details>
+      </section>
+      <div class="visual">
+        <section class="metrics" aria-live="polite">
+          <div class="panel stat"><div class="statname"><svg class="ev"><use href="#i-ev"/></svg><span data-i="evEnergy"></span></div>
+            <strong id="evEnergy"></strong><p id="evComment"></p></div>
+          <div class="panel stat"><div class="statname"><svg class="bat"><use href="#i-bat"/></svg><span data-i="endBattery"></span></div>
+            <strong id="soc"></strong><p id="socComment"></p></div>
+          <div class="panel stat"><div class="statname"><svg class="grid"><use href="#i-power"/></svg><span data-i="peak"></span></div>
+            <strong id="peak"></strong><p id="peakComment"></p></div>
+        </section>
+        <section class="panel chart">
+          <div class="row"><h2 data-i="chart"></h2><span class="sample" data-i="synthetic"></span></div>
+          <div class="legend">
+            <span class="homeColor" data-i="home"></span><span class="batteryColor" data-i="battery"></span><span class="evColor" data-i="ev"></span><span class="limitColor" data-i="limit"></span>
+          </div>
+          <svg id="plot" role="img"></svg>
+          <div class="scrub"><label for="cursor" data-i="inspect"></label><input id="cursor" type="range" min="0" max="2519" value="1134"><output id="timestamp" for="cursor"></output></div>
+          <div class="readings">
+            <div><span class="homeColor" data-i="home"></span><b id="homeW"></b></div>
+            <div><span class="batteryColor" data-i="battery"></span><b id="batteryW"></b></div>
+            <div><span class="evColor" data-i="ev"></span><b id="evW"></b></div>
+            <div><span data-i="import"></span><b id="gridW"></b></div>
+          </div>
+          <p class="note"><svg><use href="#i-info"/></svg><span id="reason"></span></p>
+        </section>
+        <details class="panel explain"><summary data-i="method"></summary><p id="details"></p><p data-i="assumptions"></p></details>
+      </div>
+    </div>
+    <footer><span data-i="footer"></span><span>GridBalance HA · MIT</span></footer>
+  </main>
+</body>
+</html>

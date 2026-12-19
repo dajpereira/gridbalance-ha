@@ -1,0 +1,52 @@
+# GridBalance HA
+
+**An offline simulator for sharing grid power between an EV and a home battery.**
+
+Experimental v0.1.0 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
+
+An EV is charging overnight. The home battery needs to reach a target before morning. A household appliance starts drawing another 3.2 kW. Which charger should give up power first? What happens when that load disappears?
+
+GridBalance HA lets you explore those decisions in your browser. The project grew out of work on a Home Assistant setup with a Deye inverter and a wallbox. This release models selected decisions with invented inputs. It has no device drivers, Home Assistant service calls or live sensor access.
+
+![GridBalance HA with the demand spikes scenario and automatic priority](docs/preview.png)
+
+## Try it in a minute
+
+1. Download and extract the source ZIP. Open **`index.html`** in a modern browser. Keep the two JavaScript files and the stylesheet next to it. If you have the single-file edition, simply open **`gridbalance-ha-v0.1.0.html`** instead.
+2. Start with **Demand spikes**. The cursor starts 3 h 9 min into the simulation. The house load has just increased. Drag the cursor to inspect how the two chargers respond.
+3. Switch between **Automatic**, **Car** and **Battery**. Watch the final battery percentage and EV energy change. **Reset** restores all model inputs.
+4. Choose **Sensor outage** to see a pause and restart. Try a base demand above the grid target to see the case where stopping both chargers still leaves the house above target.
+5. Use **Save CSV** to export the current synthetic run. Times are elapsed seconds. The browser does not upload data or save your settings between sessions.
+
+There is no installation, server, account, API key or package manager involved. Both editions work offline. Use the sun and moon buttons to switch themes. The initial theme follows the browser. The language switch stays available in the header.
+
+## What changes with priority?
+
+These are reproducible model outputs for the default seven-hour **Demand spikes** example, starting at 30% with an 80% home battery target. The two energy columns describe different points in the system.
+
+| Priority | EV energy at charger | Added to home battery | Final charge | Peak grid import |
+| --- | ---: | ---: | ---: | ---: |
+| Automatic | 24.91 kWh | 6.00 kWh | 80.0% | 5.96 kW |
+| Car | 32.43 kWh | 0.00 kWh | 30.0% | 5.96 kW |
+| Battery | 25.14 kWh | 6.00 kWh | 80.0% | 5.95 kW |
+
+With car priority the EV can use nearly all the headroom. The remainder is too small for one battery charging step. Battery priority reaches the target earlier in this example. Discrete current steps and recovery delays can make the outcome change with the scenario. [Reproduce the results and inspect the assumptions](docs/model.md).
+
+## Scope and limits
+
+This is an independent planning experiment for a single-phase system. The model assumes ideal responses within a simulation step. It cannot predict switching transients, certify electrical limits or determine whether a particular vehicle will resume charging. The import target is a simulation input. No actuation, inverter configuration, HACS installation or production automation is included.
+
+Only synthetic workloads ship with this version. We welcome feedback on missed cases, especially restarts, insufficient headroom and competing charge targets. Please follow the [contribution guide](CONTRIBUTING.md) to describe a case without sharing household data.
+
+## Development
+
+Use Node.js 22+ for tests and Python 3.11+ to build the ZIP and standalone HTML. Neither is required to use the simulator.
+
+```sh
+node --test tests/model.test.cjs
+python3 tools/release.py
+```
+
+The simulator and tests use no third-party packages. Release artifacts and SHA-256 checksums go into `dist/`. The builder packages an explicit set of source files. Review each file before publishing.
+
+[Release notes](CHANGELOG.md) · [Privacy and security](SECURITY.md) · [MIT license](LICENSE)

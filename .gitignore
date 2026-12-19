@@ -1,0 +1,32 @@
+# Generated files and editor state
+/dist/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Local settings and recordings
+.env*
+*.csv
+*.log
+*.db*
+*.sqlite*
+*.json
+*.jsonl
+*.zip
+*.tar*
+*.bin
+*.pem
+*.key
+*.yaml
+*.yml
+!.github/workflows/checks.yml
+.storage/
+.esphome/
+homeassistant/
+backups/
+private/
+secrets*
