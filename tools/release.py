@@ -6,10 +6,11 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "gridbalance-ha-v0.1.0"
+NAME = "gridbalance-ha-v0.2.0"
 FILES = (
     ".gitattributes", ".gitignore", ".github/ISSUE_TEMPLATE/scenario.md",
     ".github/workflows/checks.yml", "CHANGELOG.md", "CONTRIBUTING.md",
+    "hacs.json", "dist/gridbalance-ha.js", "docs/card.md", "docs/editor.png",
     "LICENSE", "README.md", "SECURITY.md", "app.js", "docs/model.md",
     "docs/preview.png", "docs/pt-PT.md", "gridbalance.js", "index.html",
     "style.css", "tests/model.test.cjs", "tools/release.py",
@@ -52,16 +53,18 @@ def bundle(files):
 
 def build():
     files = {name: source(name) for name in FILES}
-    out = ROOT / "dist"
+    out = ROOT / "build"
     out.mkdir(exist_ok=True)
     if out.resolve() != out:
         raise ValueError("Unexpected output directory")
     standalone = out / (NAME + ".html")
+    card = out / "gridbalance-ha.js"
     archive = out / (NAME + ".zip")
     sums = out / "SHA256SUMS"
-    for path in (standalone, archive, sums):
+    for path in (standalone, archive, sums, card):
         if path.is_symlink() or (path.exists() and path.stat().st_nlink != 1):
             raise ValueError("Refusing to overwrite links")
+    card.write_bytes(files["dist/gridbalance-ha.js"])
     standalone.write_bytes(bundle(files))
     with ZipFile(archive, "w") as z:
         for name, data in files.items():
@@ -73,7 +76,7 @@ def build():
         if z.testzip() is not None or len(z.namelist()) != len(FILES):
             raise ValueError("Invalid source archive")
     sums.write_bytes("".join(
-        f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (standalone, archive)
+        f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (card, standalone, archive)
     ).encode())
     print(f"Built {NAME} with {len(files)} source files")
 

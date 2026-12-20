@@ -1,6 +1,6 @@
 # Model and reproducible experiments
 
-GridBalance HA v0.1.0 applies a deterministic policy to a sequence of ten-second intervals. All examples start at elapsed time zero. The same JavaScript runs in the browser and in the test suite.
+GridBalance HA v0.2.0 applies a deterministic policy to a sequence of ten-second intervals. All examples start at elapsed time zero. The same JavaScript runs in the browser and in the test suite.
 
 ## Power and energy
 

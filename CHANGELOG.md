@@ -1,5 +1,12 @@
 # GridBalance HA releases
 
+## v0.2.0 · Experimental dashboard card
+
+- Choose any subset of 17 existing entities with a visual editor in English or Portuguese.
+- Read current values with W/kW conversion and independent grid and battery sign settings.
+- Install one JavaScript module via a custom HACS repository or manually. The offline simulator stays independent.
+- Release artifacts now go in build/. Only the card belongs in dist/.
+
 ## v0.1.0 · Offline charging simulator
 
 First experimental release for exploring the effect of household demand on overnight EV and battery charging.

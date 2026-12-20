@@ -1,4 +1,4 @@
-name: Check simulator
+name: Check card and simulator
 on: [push, pull_request]
 permissions:
   contents: read
@@ -14,5 +14,6 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node --check app.js
+      - run: node --check dist/gridbalance-ha.js
       - run: node --test tests/model.test.cjs
       - run: python3 tools/release.py
