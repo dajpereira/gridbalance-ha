@@ -1,6 +1,6 @@
 # GridBalance HA · Simulação de carga noturna
 
-[English](../README.md) · Versão experimental 0.2.0
+[English](../README.md) · Versão experimental 0.3.0
 
 [Instalar o cartão de leitura no Home Assistant](card.md) · O simulador abaixo funciona em separado.
 
@@ -8,9 +8,11 @@ O que acontece se um eletrodoméstico começar a consumir mais energia enquanto 
 
 A ideia nasceu de uma instalação com Home Assistant, um inversor Deye e uma wallbox. O simulador usa apenas exemplos fictícios e funciona sem qualquer ligação aos equipamentos.
 
+[Plano noturno com dados reais](night.md)
+
 ## Abrir e experimentar
 
-1. Extrai o ZIP e abre **index.html** num navegador recente. Mantém os ficheiros JavaScript e CSS junto ao HTML. Em alternativa, abre diretamente o ficheiro único **gridbalance-ha-v0.2.0.html**.
+1. Extrai o ZIP e abre **index.html** num navegador recente. Mantém os ficheiros JavaScript e CSS junto ao HTML. Em alternativa, abre diretamente o ficheiro único **gridbalance-ha-v0.3.0.html**.
 2. Se a interface surgir em inglês, seleciona **PT** no topo. O sol e a lua alternam entre fundo claro e escuro. Ao abrir, a página segue a preferência do navegador. Para voltar aos parâmetros iniciais, escolhe **Repor**.
 3. No cenário **Picos de consumo**, o cursor começa nas 3 h 09 min de simulação. Nesse instante o consumo da casa sobe de 650 W para 3 850 W. O simulador pede 0 A à bateria e reduz o carro para 9 A. Avança dez segundos e observa a nova repartição.
 4. Experimenta as três prioridades. **Automática** estima quanto reservar para atingir a meta no tempo restante. **Carro** dá ao veículo a primeira escolha da potência disponível. **Bateria** dá preferência à bateria doméstica depois de garantir o mínimo do carro quando há margem e autorização.

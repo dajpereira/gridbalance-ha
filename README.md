@@ -2,13 +2,23 @@
 
 **Monitor EV charging, home storage and the grid in Home Assistant, or try the separate offline simulator.**
 
-Experimental v0.2.0 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
+Experimental v0.3.0 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
 
 ## Dashboard card · experimental
 
 [Installation and example configuration in English](docs/card.md#english) · [Instalação em português](docs/card.md)
 
-Add this repository as a custom HACS **Dashboard** repository for v0.2 or install [the JS module](dist/gridbalance-ha.js) manually. Select your own sensors in the visual editor. The card reads existing states only. It never writes to devices. The first release (0.1) only contains the simulator.
+[![Open GridBalance HA in My Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=dajpereira&repository=gridbalance-ha&category=plugin)
+
+On Home Assistant 2026.11 or later, use **Settings → Marketplace → Add from link** with `https://github.com/dajpereira/gridbalance-ha`. Choose Dashboard if prompted. Older HACS instructions and manual installation are in the guide.
+
+## Night plan · 0.3 preview
+
+[How recommendations work](docs/night.md#english) · [Configurar o plano noturno](docs/night.md)
+
+Enable local, read-only estimates for a single-phase EV and a 40–62 V home battery. See which load gets priority, how much time is left and whether the battery is on track. The feature is off by default. The separate simulator still uses synthetic inputs.
+
+![Night plan with synthetic readings](docs/night.png)
 
 ![Visual entity selection using fictional sensors](docs/editor.png)
 
@@ -22,7 +32,7 @@ GridBalance HA lets you explore those decisions in your browser. The project gre
 
 ## Try it in a minute
 
-1. Download and extract the source ZIP. Open **`index.html`** in a modern browser. Keep the two JavaScript files and the stylesheet next to it. If you have the single-file edition, simply open **`gridbalance-ha-v0.2.0.html`** instead.
+1. Download and extract the source ZIP. Open **`index.html`** in a modern browser. Keep the two JavaScript files and the stylesheet next to it. If you have the single-file edition, simply open **`gridbalance-ha-v0.3.0.html`** instead.
 2. Start with **Demand spikes**. The cursor starts 3 h 9 min into the simulation. The house load has just increased. Drag the cursor to inspect how the two chargers respond.
 3. Switch between **Automatic**, **Car** and **Battery**. Watch the final battery percentage and EV energy change. **Reset** restores all model inputs.
 4. Choose **Sensor outage** to see a pause and restart. Try a base demand above the grid target to see the case where stopping both chargers still leaves the house above target.
@@ -53,7 +63,7 @@ Only synthetic workloads ship with this version. We welcome feedback on missed c
 Use Node.js 22+ for tests and Python 3.11+ to build the ZIP and standalone HTML. Neither is required to use the simulator.
 
 ```sh
-node --test tests/model.test.cjs
+node --test tests/*.test.cjs
 python3 tools/release.py
 ```
 

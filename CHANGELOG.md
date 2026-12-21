@@ -1,5 +1,11 @@
 # GridBalance HA releases
 
+## v0.3.0 · Night plan (unreleased)
+
+- Opt-in read-only recommendations, including time remaining, power allocation, reasoning and data quality checks.
+- Support Home Assistant local time, midnight crossings and configurable charge targets.
+- Marketplace link and setup instructions for Home Assistant 2026.11+.
+
 ## v0.2.0 · Experimental dashboard card
 
 - Choose any subset of 17 existing entities with a visual editor in English or Portuguese.

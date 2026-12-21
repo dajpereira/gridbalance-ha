@@ -15,5 +15,5 @@ jobs:
           package-manager-cache: false
       - run: node --check app.js
       - run: node --check dist/gridbalance-ha.js
-      - run: node --test tests/model.test.cjs
+      - run: node --test tests/*.test.cjs
       - run: python3 tools/release.py

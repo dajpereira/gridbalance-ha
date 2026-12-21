@@ -4,7 +4,15 @@
 
 O cartão mostra leituras atuais no teu painel. O simulador é uma página independente. O cartão não envia comandos, não cria entidades e não reproduz as automações da instalação original.
 
+[Plano noturno · pré-visualização 0.3](night.md) · Na 0.2 o cartão mostra apenas as leituras.
+
 ## Instalar
+
+[![Open GridBalance HA in My Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=dajpereira&repository=gridbalance-ha&category=plugin)
+
+**Home Assistant 2026.11 ou posterior** · Abre **Definições → Marketplace → Adicionar a partir de uma ligação** (Add from link). Introduz `https://github.com/dajpereira/gridbalance-ha`, liga o GitHub se for solicitado, escolhe Dashboard se necessário, adiciona, instala e atualiza o navegador. Depois segue o passo 4. [Documentação oficial](https://www.home-assistant.io/integrations/marketplace/).
+
+**Versões anteriores com HACS** · Segue os passos 1 e 2 ou usa a opção manual do passo 3.
 
 1. Abre o HACS, menu ⋮, **Repositórios personalizados**. Adiciona `https://github.com/dajpereira/gridbalance-ha` na categoria **Dashboard** (Painel). [Guia HACS](https://hacs.xyz/docs/faq/custom_repositories/).
 2. Procura **GridBalance HA**, descarrega a versão 0.2 ou superior e atualiza o navegador. A v0.1 contém apenas o simulador. Se o recurso não aparecer automaticamente, confirma em Definições → Painéis → ⋮ → Recursos, em modo avançado. Adiciona apenas uma vez como módulo JavaScript, com o caminho `/hacsfiles/gridbalance-ha/gridbalance-ha.js`.
@@ -37,7 +45,9 @@ Não precisas de tokens. Quem tiver acesso ao painel pode ver as leituras e, con
 
 The read-only dashboard card displays current states. It runs separately from the simulator. No device commands, automatic charging, tariffs, history or new entities are included.
 
-1. Add `https://github.com/dajpereira/gridbalance-ha` in HACS → ⋮ → Custom repositories → Dashboard. Download GridBalance HA 0.2 or newer and refresh. Check for the JavaScript module `/hacsfiles/gridbalance-ha/gridbalance-ha.js` under Settings → Dashboards → ⋮ → Resources (advanced mode) if needed. Avoid duplicates.
+**Home Assistant 2026.11+** · Open Settings → Marketplace → Add from link. Enter `https://github.com/dajpereira/gridbalance-ha`. Connect GitHub if prompted. Choose Dashboard if asked, add the repository, install and refresh. Continue with step 3. [Night plan preview](night.md#english).
+
+1. On older versions with HACS, add `https://github.com/dajpereira/gridbalance-ha` in HACS → ⋮ → Custom repositories → Dashboard. Download GridBalance HA 0.2 or newer and refresh. Check for the JavaScript module `/hacsfiles/gridbalance-ha/gridbalance-ha.js` under Settings → Dashboards → ⋮ → Resources (advanced mode) if needed. Avoid duplicates.
 2. Alternatively, copy the JS file from dist to `/config/www/gridbalance-ha.js` on a test instance and register `/local/gridbalance-ha.js` as a JavaScript module. Use only one method.
 3. Edit a test dashboard, add GridBalance HA, select at least one entity, save and reopen. All fields are optional. The YAML example above uses invented IDs.
 4. Use signed net power in W or kW, never cumulative kWh. Positive grid means import and positive battery means charging. Reverse each sign separately if needed. Verify against a known reading. Separate import/export or charge/discharge sensors require a net sensor. Use % for battery levels, A for currents and V for voltage. Only map optional settings that already exist. Missing or incompatible readings are flagged.

@@ -6,14 +6,14 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "gridbalance-ha-v0.2.0"
+NAME = "gridbalance-ha-v0.3.0"
 FILES = (
     ".gitattributes", ".gitignore", ".github/ISSUE_TEMPLATE/scenario.md",
     ".github/workflows/checks.yml", "CHANGELOG.md", "CONTRIBUTING.md",
     "hacs.json", "dist/gridbalance-ha.js", "docs/card.md", "docs/editor.png",
     "LICENSE", "README.md", "SECURITY.md", "app.js", "docs/model.md",
     "docs/preview.png", "docs/pt-PT.md", "gridbalance.js", "index.html",
-    "style.css", "tests/model.test.cjs", "tools/release.py",
+    "style.css", "tests/model.test.cjs", "tests/night.test.cjs", "docs/night.md", "docs/night.png", "tools/release.py",
 )
 
 
