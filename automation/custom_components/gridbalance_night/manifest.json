@@ -3,8 +3,8 @@
   "name": "GridBalance Night",
   "codeowners": ["@dajpereira"],
   "config_flow": true,
-  "documentation": "https://github.com/dajpereira/gridbalance-ha/blob/main/docs/automatic.md",
+  "documentation": "https://github.com/dajpereira/gridbalance-ha/blob/v0.4.0-beta.1/docs/automatic.md",
   "iot_class": "local_polling",
   "single_config_entry": true,
-  "version": "0.4.0"
+  "version": "0.4.0-beta.1"
 }

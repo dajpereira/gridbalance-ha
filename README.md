@@ -2,7 +2,7 @@
 
 **Monitor EV charging, home storage and the grid in Home Assistant, or try the separate offline simulator.**
 
-Experimental v0.4.0 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
+Experimental v0.4.0-beta.1 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
 
 ## Optional night controller · development preview
 
@@ -50,7 +50,7 @@ GridBalance HA lets you explore those decisions in your browser. The project gre
 
 ## Try it in a minute
 
-1. Download and extract the source ZIP. Open **`index.html`** in a modern browser. Keep the two JavaScript files and the stylesheet next to it. If you have the single-file edition, simply open **`gridbalance-ha-v0.4.0.html`** instead.
+1. Download and extract the source ZIP. Open **`index.html`** in a modern browser. Keep the two JavaScript files and the stylesheet next to it. If you have the single-file edition, simply open **`gridbalance-ha-v0.4.0-beta.1.html`** instead.
 2. Start with **Demand spikes**. The cursor starts 3 h 9 min into the simulation. The house load has just increased. Drag the cursor to inspect how the two chargers respond.
 3. Switch between **Automatic**, **Car** and **Battery**. Watch the final battery percentage and EV energy change. **Reset** restores all model inputs.
 4. Choose **Sensor outage** to see a pause and restart. Try a base demand above the grid target to see the case where stopping both chargers still leaves the house above target.

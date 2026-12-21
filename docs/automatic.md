@@ -1,4 +1,4 @@
-# GridBalance Night · 0.4.0 experimental
+# GridBalance Night · 0.4.0-beta.1 experimental
 
 ## Português
 

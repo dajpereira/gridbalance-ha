@@ -1,6 +1,6 @@
 # GridBalance HA releases
 
-## 0.4.0 · Unreleased
+## 0.4.0-beta.1 · Pre-release
 
 - Add optional GridBalance Night with per-installation entity selection, simulation and session control.
 - Add isolated controller and Home Assistant setup tests. The dashboard remains read-only.
