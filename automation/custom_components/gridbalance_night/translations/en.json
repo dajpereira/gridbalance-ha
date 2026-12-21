@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GridBalance Night",
+        "data": {
+          "grid": "Grid (+ import)",
+          "load": "Load",
+          "ev": "EV power",
+          "battery": "Battery power",
+          "ac_v": "AC voltage",
+          "dc_v": "DC voltage",
+          "soc": "Battery SOC",
+          "pwm": "Advertised PWM",
+          "actual": "EV actual current",
+          "dc_feedback": "Confirmed DC limit",
+          "ac_limit": "Writable EV limit",
+          "dc_limit": "Writable DC limit",
+          "reserve_ok": "Reserve confirmed",
+          "evse_ok": "EVSE healthy",
+          "contactor": "Contactor closed",
+          "permission": "External permission",
+          "charger": "Charger enable (off stops)",
+          "target_w": "Target import (W)",
+          "grid_a": "Grid limit (A)",
+          "max_ac": "Max EV (A)",
+          "max_dc": "Max DC (A)",
+          "battery_wh": "Capacity (Wh)",
+          "target_soc": "Target SOC (%)",
+          "max_dc_w": "Max DC (W)",
+          "start_hour": "Start hour",
+          "end_hour": "End hour",
+          "priority": "Priority",
+          "includes_ev": "Load includes EV",
+          "negative_charge": "Negative charging",
+          "simulation": "Simulation without commands"
+        }
+      }
+    },
+    "error": {
+      "invalid_mapping": "Use distinct entities and a 1–12 hour window."
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  }
+}

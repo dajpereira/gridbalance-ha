@@ -6,8 +6,19 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "gridbalance-ha-v0.3.0"
+NAME = "gridbalance-ha-v0.4.0"
 FILES = (
+    "automation/custom_components/gridbalance_night/__init__.py",
+    "automation/custom_components/gridbalance_night/config_flow.py",
+    "automation/custom_components/gridbalance_night/engine.py",
+    "automation/custom_components/gridbalance_night/manifest.json",
+    "automation/custom_components/gridbalance_night/switch.py",
+    "automation/custom_components/gridbalance_night/translations/en.json",
+    "automation/custom_components/gridbalance_night/translations/pt.json",
+    "docs/automatic.md",
+    "tests/controller.py",
+    "tests/ha_setup.py",
+
     ".gitattributes", ".gitignore", ".github/ISSUE_TEMPLATE/scenario.md",
     ".github/workflows/checks.yml", "CHANGELOG.md", "CONTRIBUTING.md",
     "hacs.json", "dist/gridbalance-ha.js", "docs/card.md", "docs/editor.png",

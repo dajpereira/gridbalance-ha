@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GridBalance Night",
+        "data": {
+          "grid": "Rede (+ importação)",
+          "load": "Consumo",
+          "ev": "Wallbox",
+          "battery": "Bateria",
+          "ac_v": "Tensão AC",
+          "dc_v": "Tensão DC",
+          "soc": "Carga da bateria",
+          "pwm": "PWM anunciado",
+          "actual": "Corrente real EV",
+          "dc_feedback": "Limite DC confirmado",
+          "ac_limit": "Limite EV gravável",
+          "dc_limit": "Limite DC gravável",
+          "reserve_ok": "Reserva confirmada",
+          "evse_ok": "EVSE sem falha",
+          "contactor": "Contactor fechado",
+          "permission": "Autorização externa",
+          "charger": "Wallbox ligada (desligar para parar)",
+          "target_w": "Objetivo de importação (W)",
+          "grid_a": "Limite da rede (A)",
+          "max_ac": "Máximo EV (A)",
+          "max_dc": "Máximo DC (A)",
+          "battery_wh": "Capacidade (Wh)",
+          "target_soc": "Objetivo (%)",
+          "max_dc_w": "Máximo DC (W)",
+          "start_hour": "Início (hora)",
+          "end_hour": "Fim (hora)",
+          "priority": "Prioridade",
+          "includes_ev": "Consumo inclui EV",
+          "negative_charge": "Carga DC negativa",
+          "simulation": "Simulação sem comandos"
+        }
+      }
+    },
+    "error": {
+      "invalid_mapping": "Usa entidades distintas e uma janela de 1 a 12 horas."
+    },
+    "abort": {
+      "already_configured": "Já configurado"
+    }
+  }
+}

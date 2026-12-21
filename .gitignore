@@ -34,3 +34,6 @@ secrets*
 /dist/*
 !/dist/gridbalance-ha.js
 /build/
+!/automation/custom_components/gridbalance_night/manifest.json
+!/automation/custom_components/gridbalance_night/translations/en.json
+!/automation/custom_components/gridbalance_night/translations/pt.json
