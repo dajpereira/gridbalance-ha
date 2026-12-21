@@ -12,7 +12,7 @@ Experimental v0.3.0 · English and Português · MIT · [Guia em português](doc
 
 On Home Assistant 2026.11 or later, use **Settings → Marketplace → Add from link** with `https://github.com/dajpereira/gridbalance-ha`. Choose Dashboard if prompted. Older HACS instructions and manual installation are in the guide.
 
-## Night plan · 0.3 preview
+## Night plan · 0.3
 
 [How recommendations work](docs/night.md#english) · [Configurar o plano noturno](docs/night.md)
 
@@ -21,6 +21,20 @@ Enable local, read-only estimates for a single-phase EV and a 40–62 V home bat
 ![Night plan with synthetic readings](docs/night.png)
 
 ![Visual entity selection using fictional sensors](docs/editor.png)
+
+### How the battery and EV share power
+
+The [decision algorithm](dist/gridbalance-ha.js#L53-L148) is open source under MIT. Try the [worked example](examples/night.cjs) with `node examples/night.cjs`. It runs the card’s own calculation locally without Home Assistant. The [tests](tests/night.test.cjs) cover missing readings, peak demand and midnight transitions.
+
+At 04:05 the example has 4.44 kWh left to store by 06:55. An active car needs a minimum share of 6 A. Automatic mode reserves the battery power needed to keep pace, in 5 A DC steps, then gives the remaining whole AC amps to the EV.
+
+| Priority | EV (A AC) | Battery (A DC) | Projected grid (W) | Target at risk |
+| --- | ---: | ---: | ---: | --- |
+| Automatic | 10 | 35 | 4987 | No |
+| EV | 16 | 5 | 4771 | Yes |
+| Battery | 6 | 50 | 4865 | No |
+
+These are calculated scenarios for one synthetic installation. The recommendation engine does not start sessions or change limits.
 
 ## Offline simulator
 

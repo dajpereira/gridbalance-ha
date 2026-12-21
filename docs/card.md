@@ -4,7 +4,7 @@
 
 O cartão mostra leituras atuais no teu painel. O simulador é uma página independente. O cartão não envia comandos, não cria entidades e não reproduz as automações da instalação original.
 
-[Plano noturno · pré-visualização 0.3](night.md) · Na 0.2 o cartão mostra apenas as leituras.
+[Plano noturno · versão 0.3](night.md) · Na 0.2 o cartão mostra apenas as leituras.
 
 ## Instalar
 
@@ -45,7 +45,7 @@ Não precisas de tokens. Quem tiver acesso ao painel pode ver as leituras e, con
 
 The read-only dashboard card displays current states. It runs separately from the simulator. No device commands, automatic charging, tariffs, history or new entities are included.
 
-**Home Assistant 2026.11+** · Open Settings → Marketplace → Add from link. Enter `https://github.com/dajpereira/gridbalance-ha`. Connect GitHub if prompted. Choose Dashboard if asked, add the repository, install and refresh. Continue with step 3. [Night plan preview](night.md#english).
+**Home Assistant 2026.11+** · Open Settings → Marketplace → Add from link. Enter `https://github.com/dajpereira/gridbalance-ha`. Connect GitHub if prompted. Choose Dashboard if asked, add the repository, install and refresh. Continue with step 3. [Night plan](night.md#english).
 
 1. On older versions with HACS, add `https://github.com/dajpereira/gridbalance-ha` in HACS → ⋮ → Custom repositories → Dashboard. Download GridBalance HA 0.2 or newer and refresh. Check for the JavaScript module `/hacsfiles/gridbalance-ha/gridbalance-ha.js` under Settings → Dashboards → ⋮ → Resources (advanced mode) if needed. Avoid duplicates.
 2. Alternatively, copy the JS file from dist to `/config/www/gridbalance-ha.js` on a test instance and register `/local/gridbalance-ha.js` as a JavaScript module. Use only one method.

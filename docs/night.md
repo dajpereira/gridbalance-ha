@@ -6,6 +6,10 @@ A partir da 0.3, o cartão pode estimar como repartir a potência durante a noit
 
 ![Exemplo com dados fictícios](night.png)
 
+## Experimentar o algoritmo
+
+O [cálculo de repartição](../dist/gridbalance-ha.js#L53-L148) é o mesmo que o cartão usa. Com Node.js, executa `node examples/night.cjs` na raiz do projeto. Podes alterar as leituras fictícias no [exemplo](../examples/night.cjs) e comparar as três prioridades. No cenário inicial, a prioridade ao carro deixa a meta da bateria em risco. A distribuição automática prevê 10 A AC para o carro e 35 A DC para a bateria.
+
 ## Configuração
 
 1. No editor, escolhe a potência líquida da rede, a potência DC da bateria, a potência AC da wallbox, o consumo da casa e a percentagem da bateria. Confirma os sinais. A convenção interna é positiva ao importar e ao carregar. Usa W ou kW para potência e % para carga.

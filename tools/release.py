@@ -13,7 +13,7 @@ FILES = (
     "hacs.json", "dist/gridbalance-ha.js", "docs/card.md", "docs/editor.png",
     "LICENSE", "README.md", "SECURITY.md", "app.js", "docs/model.md",
     "docs/preview.png", "docs/pt-PT.md", "gridbalance.js", "index.html",
-    "style.css", "tests/model.test.cjs", "tests/night.test.cjs", "docs/night.md", "docs/night.png", "tools/release.py",
+    "style.css", "tests/model.test.cjs", "tests/night.test.cjs", "examples/night.cjs", "docs/night.md", "docs/night.png", "tools/release.py",
 )
 
 
