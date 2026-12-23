@@ -1,0 +1,42 @@
+name: Publish Night simulation beta
+on:
+  push:
+    branches: [codex/publish-night-050b1]
+    paths: [.github/workflows/night-beta-release.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'dajpereira/gridbalance-ha'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 26b4ff5cb3dfd6372bd61e9d0ba41ab1320900a3
+          persist-credentials: false
+      - run: python3 tools/release.py
+      - name: Verify and publish only the reviewed beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: build
+        run: |
+          set -eu
+          sha256sum -c SHA256SUMS
+          echo 'b9fc8e27db6cbf51700fbefa8652c710fbdcd246b23920ea1cb0a481727f5f73  gridbalance-night.html' | sha256sum -c -
+          test "$(gh api repos/dajpereira/gridbalance-ha/releases/latest --jq .tag_name)" = v0.3.0
+          cat > notes.md <<'END'
+          ## Can your setup share power between an EV and a home battery?
+          
+          [Try the bilingual configurator](https://dajpereira.github.io/gridbalance-ha/night/#en) · [Experimentar em português](https://dajpereira.github.io/gridbalance-ha/night/#pt)
+          
+          **Simulation only.** Choose **Fill demo** and download a sample YAML file. No account or equipment needed to explore the picker. For offline use, download **gridbalance-night.html** below. The package simulates 11 overnight automations using 41 configurable entity roles. It updates local helpers and notifications and emits proposed adjustments as events. It does not send device commands.
+          
+          Use an isolated Home Assistant test instance with simulated entities. The example names do not create readings. Please keep exports private. [Report a missing field or unexpected result](https://github.com/dajpereira/gridbalance-ha/issues/new?template=night-beta.md) with made-up examples.
+          
+          ## Português
+          
+          **Apenas simulação.** Experimenta **Preencher exemplo** e descarrega o YAML. A página funciona também offline através do ficheiro **gridbalance-night.html**. Para testar as 11 automações, usa um HA isolado com entidades fictícias. As propostas ficam em eventos locais. Os auxiliares e as notificações de teste são atualizados. Não há comandos aos equipamentos.
+          
+          [Manual · Guide](https://github.com/dajpereira/gridbalance-ha/blob/v0.5.0-beta.1/docs/night-package.md) · [Stable dashboard v0.3.0](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.3.0)
+          END
+          gh release create v0.5.0-beta.1 --target 26b4ff5cb3dfd6372bd61e9d0ba41ab1320900a3 --prerelease --latest=false --title 'GridBalance HA v0.5.0-beta.1 · Night simulation' --notes-file notes.md gridbalance-night.html gridbalance-ha-v0.5.0-beta.1.zip gridbalance-ha-v0.5.0-beta.1.html gridbalance-ha.js SHA256SUMS
