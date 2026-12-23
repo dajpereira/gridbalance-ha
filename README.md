@@ -4,15 +4,17 @@
 
 Experimental v0.3.0 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
 
-## Help test GridBalance Night · v0.4.0-beta.1
+## The oven turns on. Which battery waits?
 
-[Download the beta](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.4.0-beta.1) · [English guide](https://github.com/dajpereira/gridbalance-ha/blob/v0.4.0-beta.1/docs/automatic.md#english) · [Guia em português](https://github.com/dajpereira/gridbalance-ha/blob/v0.4.0-beta.1/docs/automatic.md)
+[**Try GridBalance Night in your browser**](https://dajpereira.github.io/gridbalance-ha/night/#en) · [**Experimentar em português**](https://dajpereira.github.io/gridbalance-ha/night/#pt) · [Source · v0.5.0-beta.1](https://github.com/dajpereira/gridbalance-ha/tree/codex/gridbalance-v0.5.0-beta.1)
 
-**Use an isolated Home Assistant test instance, mock entities and simulation only.** The controller is a separate manual install. Active mode can change current limits and stop charging. It has not been tested on physical equipment. The stable v0.3.0 Marketplace card remains read-only.
+Try **Fill demo** to map 41 fictional entities and export a Home Assistant simulation package. No account or hardware needed to explore the picker. To test the 11 automations, use an isolated HA instance with mock entities. The browser builds the YAML locally. The package emits proposals without sending device commands.
 
-Try increasing simulated household load and grid import during a mock session. [Share a synthetic scenario](https://github.com/dajpereira/gridbalance-ha/issues/new?template=scenario.md) with your priority, expected response and suggested AC/DC limits before and after the change. Omit private data.
+**Desafio de 1 kW** · No [simulador de potência](https://dajpereira.github.io/gridbalance-ha/), aumenta o consumo da casa e compara as prioridades. No configurador, escolhe **Preencher exemplo** para explorar as entidades. Testa o YAML apenas num HA isolado com entidades fictícias.
 
-**Em português** · Testa apenas num HA isolado com entidades fictícias e “Simulação sem comandos” selecionada. O controlador experimental instala-se à parte. Indica a prioridade escolhida e as sugestões de corrente antes e depois de aumentar o consumo simulado.
+[Setup guide · Guia de teste](https://github.com/dajpereira/gridbalance-ha/blob/codex/gridbalance-v0.5.0-beta.1/docs/night-package.md) · [Missing a field? · Falta uma entidade?](https://github.com/dajpereira/gridbalance-ha/issues/new?template=night-beta.md)
+
+Keep exports private. The [stable v0.3.0 card](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.3.0) remains read-only.
 
 ## Dashboard card · experimental
 
