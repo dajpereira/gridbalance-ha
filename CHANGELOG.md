@@ -1,5 +1,11 @@
 # GridBalance HA releases
 
+## v0.5.0-beta.1 · Simulation only
+
+- Build an offline package with a bilingual picker and 41 entity roles.
+- Exercise 11 overnight automations using local proposals and mock states. No device controls are included.
+- This beta leaves the stable card unchanged.
+
 ## v0.3.0 · Night plan
 
 - Opt-in read-only recommendations, including time remaining, power allocation, reasoning and data quality checks.

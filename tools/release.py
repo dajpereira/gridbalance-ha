@@ -6,8 +6,10 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "gridbalance-ha-v0.3.0"
+NAME = "gridbalance-ha-v0.5.0-beta.1"
 FILES = (
+    "night/configure.py", "night/roles.json", "night/picker.html", "night/package.yaml.in",
+    "tests/night_package.py", "docs/night-package.md", ".github/ISSUE_TEMPLATE/night-beta.md",
     ".gitattributes", ".gitignore", ".github/ISSUE_TEMPLATE/scenario.md",
     ".github/workflows/checks.yml", "CHANGELOG.md", "CONTRIBUTING.md",
     "hacs.json", "dist/gridbalance-ha.js", "docs/card.md", "docs/editor.png",
@@ -61,11 +63,14 @@ def build():
     card = out / "gridbalance-ha.js"
     archive = out / (NAME + ".zip")
     sums = out / "SHA256SUMS"
-    for path in (standalone, archive, sums, card):
+    picker = out / "gridbalance-night.html"
+    for path in (standalone, archive, sums, card, picker):
         if path.is_symlink() or (path.exists() and path.stat().st_nlink != 1):
             raise ValueError("Refusing to overwrite links")
     card.write_bytes(files["dist/gridbalance-ha.js"])
     standalone.write_bytes(bundle(files))
+    import runpy
+    picker.write_text(runpy.run_path(str(ROOT / "night/configure.py"))["page"](),encoding="utf-8")
     with ZipFile(archive, "w") as z:
         for name, data in files.items():
             entry = ZipInfo(f"{NAME}/{name}")
@@ -76,7 +81,7 @@ def build():
         if z.testzip() is not None or len(z.namelist()) != len(FILES):
             raise ValueError("Invalid source archive")
     sums.write_bytes("".join(
-        f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (card, standalone, archive)
+        f"{sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (card, standalone, archive, picker)
     ).encode())
     print(f"Built {NAME} with {len(files)} source files")
 

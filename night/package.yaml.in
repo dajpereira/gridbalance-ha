@@ -1,0 +1,560 @@
+input_button:
+  gb05_carregar:
+    name: GB05 Carregar carro esta noite
+    icon: mdi:ev-station
+  gb05_cancelar:
+    name: GB05 Cancelar agendamento do carro
+    icon: mdi:calendar-remove
+input_text:
+  gb05_data:
+    initial: Nenhuma
+    name: GB05 Data autorizada para o carro
+    max: 10
+    icon: mdi:calendar-check
+input_select:
+  gb05_modo:
+    name: GB05 Gestão noturna
+    icon: mdi:weather-night
+    initial: Simulação
+    options:
+    - Simulação
+    - Propostas
+    - Desligado
+  gb05_prioridade:
+    name: GB05 Prioridade
+    icon: mdi:scale-balance
+    options:
+    - Automática
+    - Carro
+    - Bateria
+input_boolean:
+  gb05_reserva:
+    initial: false
+    name: GB05 Proteger bateria até às 07h
+    icon: mdi:battery-lock
+  gb05_pausa_gestor:
+    initial: false
+    name: GB05 Wallbox pausada pelo gestor
+    icon: mdi:pause-circle
+  gb05_retoma_enviada:
+    initial: false
+    name: GB05 Arranque da wallbox solicitado
+    icon: mdi:ev-plug-type2
+input_datetime:
+  gb05_fim:
+    name: GB05 Fim da carga do carro
+    has_date: false
+    has_time: true
+input_number:
+  gb05_objetivo:
+    name: GB05 Objetivo de importação
+    min: 3000
+    max: 6000
+    step: 100
+    unit_of_measurement: W
+    icon: mdi:transmission-tower
+  gb05_limite_carro:
+    name: GB05 Máximo do carro
+    min: 6
+    max: 32
+    step: 1
+    unit_of_measurement: A
+    icon: mdi:ev-station
+  gb05_meta_soc:
+    name: GB05 Meta da noite
+    min: 20
+    max: 100
+    step: 1
+    unit_of_measurement: '%'
+    mode: box
+  gb05_contador_inicio:
+    name: GB05 Wallbox à meia-noite
+    min: -1
+    max: 1000000
+    step: 0.001
+    mode: box
+    unit_of_measurement: kWh
+template:
+- triggers:
+  - trigger: time_pattern
+    seconds: /5
+  - trigger: state
+    entity_id:
+    - GBROLE_GRID_W_END
+    - GBROLE_CT_W_END
+    - GBROLE_LOAD_W_END
+    - GBROLE_SOC_END
+    - GBROLE_SOC_ECHO_END
+    - GBROLE_FLAGS2_END
+    - input_text.gb05_data
+    - input_number.gb05_objetivo
+    - input_number.gb05_limite_carro
+    - input_select.gb05_prioridade
+    - input_select.gb05_modo
+    - input_datetime.gb05_fim
+    - GBROLE_MAX_DC_W_END
+  actions:
+  - variables:
+      plano: "{% set g = states('GBROLE_GRID_W_END')|float(-99999) %} {% set l = states('GBROLE_LOAD_W_END')|float(-99999) %} {% set b = states('GBROLE_BATTERY_W_END')|float(-99999) %} {% set v = states('GBROLE_GRID_V_END')|float(0) %} {% set vb = states('GBROLE_BATTERY_V_END')|float(0) %} {% set soc = states('GBROLE_SOC_END')|int(-1) %} {% set ev = states('GBROLE_EV_W_END')|float(-1) %} {% set amps = states('GBROLE_EV_LIMIT_END')|int(-1) %} {% set dc = states('GBROLE_DC_LIMIT_END')|int(-1) %} {% set m = now().hour * 60 + now().minute %} {% set fim = [420, (state_attr('input_datetime.gb05_fim','hour')|int(0)) * 60 + state_attr('input_datetime.gb05_fim','minute')|int(0)]|min %} {% set p = states('input_select.gb05_prioridade') %} {% set cap = [26, states('GBROLE_GRID_LIMIT_A_END')|int(0)]|min %} {% set obj = [6000, states('input_number.gb05_objetivo')|int(0)]|min %} {% set maxA = [32,states('input_number.gb05_limite_carro')|int(0),states('GBROLE_CABLE_A_END')|int(0)]|min %} {% set maxW = states('GBROLE_MAX_DC_W_END')|float(0) %} {% set ligar = is_state('GBROLE_CHARGER_END','on') %} {% set agendado = m < fim and is_state('input_text.gb05_data',now().date().isoformat()) and not ligar %} {% set pausado = is_state('input_boolean.gb05_pausa_gestor','on') or agendado %} {% set carro = m < fim and (ligar or pausado) and states('GBROLE_VEHICLE_END') in ['2','3'] %} {% set slot = '1' if m < 180 else '2' %} {% set permitido = is_state(('GBROLE_SLOT1_GRID_END' if slot == '1' else 'GBROLE_SLOT2_GRID_END'),'on') %} {% set meta = states(('GBROLE_SLOT1_SOC_END' if slot == '1' else 'GBROLE_SLOT2_SOC_END'))|int(0) %} {% set final = states('input_number.gb05_meta_soc')|int(0) %} {# A reserva pode subir sem alterar a meta original de carga. #} {% set proteger = slot == '2' and is_state('input_boolean.gb05_reserva','on') and is_state('GBROLE_WINTER_END','on') %} {% set piso2 = states('GBROLE_SOC_ECHO_END')|int(-1) %} {% set flags2 = states('GBROLE_FLAGS2_END')|int(-1) %} {% set pendente = proteger and (soc > meta or (meta > final and (piso2 != meta or flags2 != 4 or permitido))) %} {% set carregar = m < 415 and permitido and not (proteger and meta > final) and is_state('GBROLE_WINTER_END','on') and soc < meta %} {% set grid_age = as_timestamp(now()) - as_timestamp(states.GBROLE_GRID_W_END.last_reported,0) if has_value('GBROLE_GRID_W_END') else 999 %} {% set load_age = as_timestamp(now()) - as_timestamp(states.GBROLE_LOAD_W_END.last_reported,0) if has_value('GBROLE_LOAD_W_END') else 999 %} {% set ct = states('GBROLE_CT_W_END')|float(-99999) %} {% set ct_age = as_timestamp(now()) - as_timestamp(states.GBROLE_CT_W_END.last_reported,0) if has_value('GBROLE_CT_W_END') else 999 %} {% set recente = 0 <= grid_age < 125 and 0 <= load_age < 125 %} {% set coerente = 0 <= ct_age < 125 and (ct - g)|abs <= 100 and [grid_age,load_age]|min < 125 and [grid_age,load_age]|max < 240 %} {% set apoio = not recente and coerente %} {% set g = [g,ct]|max if apoio else g %} {% set leituras = 'Rede e casa recentes' if recente else 'CT coerente · aumentos suspensos' if apoio else 'Sem leitura recente da rede' if grid_age >= 125 else 'Sem leitura recente da casa' %} {% set valido = 190 <= v <= 255 and 40 <= vb <= 62 and 0 <= soc <= 100 and -15000 < b < 15000 and -15000 < g < 20000 and 0 <= l < 20000 and 0 <= ev <= 8000 and 6 <= amps <= 32 and 0 <= dc <= 100 and cap >= 20 and obj >= 3000 and 500 <= maxW <= 5000 and (recente or apoio) and 0 <= states('GBROLE_EV_KW_END')|float(-1) <= 8 and has_value('GBROLE_CHARGER_END') and has_value('GBROLE_CONTACTOR_END') and has_value('GBROLE_DISABLED_END') and is_state('GBROLE_GRID_RELAY_END','on') and (maxA >= 6 or not ligar) and has_value('GBROLE_VEHICLE_END') and 20 <= meta <= 100 and has_value(('GBROLE_SLOT1_GRID_END' if slot == '1' else 'GBROLE_SLOT2_GRID_END')) %} {% set v = [v, 210]|max %} {% set vb = [vb, 45]|max %} {% set casa = [0, l - ev + 65, g - ev - ([0,-b]|max) / 0.94 + [0,b]|max]|max %} {% set disponivel = [0,[obj - casa, cap * v]|min]|max %} {% set passo = vb * 5 / 0.94 %} {% set teto = [20, (maxW / (vb * 5))|round(0,'floor')|int]|min if carregar else 0 %} {% set minutos = [1,415-m]|max %} {% set falta = [0, (final-soc) * (GB_CAPACITY_WH / 100)]|max %} {% set necessario = (falta * 60 / minutos / 0.9 / (vb * 5))|round(0,'ceil')|int %} {% set reserva = teto if p == 'Bateria' or not carro else (0 if p == 'Carro' else [teto, [1,necessario]|max]|min) %} {# Reservar primeiro o mínimo da sessão, qualquer que seja a prioridade do excedente. #} {% set minimo = 6 if carro and maxA >= 6 and disponivel >= 6*v else 0 %} {# Em sobrecarga ou com leitura de apoio, reduzir primeiro o Deye.\n   Em regime normal reservar a quota necessária antes de repartir o excedente. #}\n{% set manter = minimo %} {% if minimo and p == 'Automática' and (g > obj or not recente) and ligar and not pausado and is_state('GBROLE_CHARGING_END','on') %}\n  {% set manter = [minimo, [amps, maxA, (disponivel / v)|int]|min]|max %}\n{% endif %} {% set livre = [0, disponivel - manter*v]|max %} {% set passos = [reserva, (livre / passo)|int]|min %} {% set a = [maxA, manter + ((livre - passos*passo) / v)|int]|min if minimo else 0 %} {% if p == 'Carro' or a == 0 %}\n  {% set passos = [teto, ((disponivel - a * v) / passo)|int]|min %}\n{% endif %} {% set d = 0 if carro and ligar and not minimo else passos * 5 %} {% set limite_6a = minimo == 6 and passos < reserva and p != 'Carro' %} {% set erro = not valido or g >= 6800 or (b > 250 and is_state('input_boolean.gb05_reserva','on')) %} {% if erro %}\n  {% set a = 0 %}{% set d = 0 %}\n{% elif g >= 6500 %}\n  {% set d = 0 %}{% set a = [a,6]|min %}\n{% elif g > obj + 200 %}\n  {% set a = [a,amps]|min %}{% set d = [dc,d]|min %}\n{% endif %} {% if apoio %}\n  {% set a = [a,amps]|min %}{% set d = [dc,d]|min %}\n{% endif %} {% set pwm = states('GBROLE_PWM_END')|int(-1) %} {% set eco = states('GBROLE_DC_ECHO_END')|int(-1) %} {% set parado = is_state('GBROLE_CHARGER_END','off') and is_state('GBROLE_DISABLED_END','on') and is_state('GBROLE_CONTACTOR_END','off') and 0 <= states('GBROLE_EV_KW_END')|float(-1) < 0.05 %} {% set estado_evse = states('GBROLE_FAULT_END')|float(-1) %} {% set falha = estado_evse not in [0,1] %} {% set margem_ok = is_state('binary_sensor.gb05_margem_estavel','on') and g < obj - 260 and b < 150 %} {% set ev_diag = 'Fora do horário' if m >= fim\n     else 'Sem dados válidos' if not valido\n     else 'Sessão não autorizada pelo gestor' if not carro\n     else 'Erro ou estado desconhecido da wallbox' if falha\n     else 'A confirmar o contactor' if (estado_evse == 1) != is_state('GBROLE_CONTACTOR_END','on')\n     else 'Sem margem para 6 A' if not a\n     else 'À espera de leituras recentes' if apoio\n     else 'A confirmar o arranque' if pausado and ligar and is_state('input_boolean.gb05_retoma_enviada','on')\n     else 'A aguardar a paragem' if pausado and ligar\n     else 'Sem resposta ao pedido de retoma' if pausado and is_state('input_boolean.gb05_retoma_enviada','on') and as_timestamp(now()) - as_timestamp(states.input_boolean.gb05_retoma_enviada.last_changed,0) > 180\n     else 'A aguardar resposta da wallbox' if pausado and is_state('input_boolean.gb05_retoma_enviada','on')\n     else 'A confirmar a paragem' if pausado and not parado\n     else 'A confirmar limite de 6 A' if pausado and amps != 6\n     else 'A aguardar margem estável' if pausado and (not margem_ok or g + 6*v > obj)\n     else 'A aguardar o Deye' if pausado and (eco != dc or d < dc)\n     else 'Arranque agendado a 6 A' if agendado\n     else 'Pausa do gestor · retoma a 6 A' if pausado\n     else 'Veículo sem consumo' if ev < 150\n     else 'A confirmar sinal PWM' if pwm != amps\n     else 'Em carga' %}\n{% set dc_diag = 'Fora do horário' if m >= 415\n     else 'Sem dados válidos' if not valido\n     else 'A confirmar corrente DC' if eco != dc\n     else 'Meta atingida' if soc >= meta\n     else 'Carga pela rede desativada' if not carregar\n     else 'À espera de leituras recentes' if apoio\n     else 'Potência reservada para os 6 A do carro' if limite_6a and a == 6 and d == 0\n     else 'Sem margem ou proteção ativa' if not d\n     else 'A confirmar paragem da wallbox' if not ligar and not parado\n     else 'A aguardar margem estável' if dc < d and not margem_ok\n     else 'A aguardar confirmação da wallbox' if ligar and pwm != amps and dc < d\n     else 'A ajustar corrente DC' if dc != d\n     else 'Sem potência de carga' if b > -80\n     else 'Em carga' %}\n{% set motivo = 'Fora do horário' if m >= 420\n     else (leituras if not (recente or apoio)\n     else 'Verificar sensores e limites') if not valido\n     else 'Pico de importação' if g >= 6800\n     else 'Descarga doméstica' if erro\n     else 'Redução urgente' if g >= 6500\n     else 'Reduzir consumo' if g > obj + 200\n     else 'A confirmar reserva do segundo horário' if pendente\n else 'Fim da carga do carro' if m >= fim\n     else 'Arranque agendado' if agendado\n     else 'Pausa do gestor' if pausado\n     else 'Só Deye' if not carro and d\n     else 'Carro desligado ou em espera' if not carro\n     else 'Sem margem para 6 A' if not a\n     else 'Meta da bateria atingida' if soc >= final\n     else '6 A prioritários para o carro' if limite_6a and a == 6\n     else 'Reserva para o Deye' if d\n     else 'Prioridade ao carro' %}\n{{ dict(reserva_pendente=pendente, agendado=agendado, a=a, dc=d, reserva_carro_w=(6*v)|round(0)|int if a >= 6 else 0, rede=g, recente=recente, leituras=leituras, ev_diag=ev_diag, dc_diag=dc_diag,\n        grid_s=grid_age|int, load_s=load_age|int, ct_s=ct_age|int, casa=casa|round(0)|int, margem=(obj-g)|round(0)|int, valido=valido, motivo=motivo, carro=carro, fim=fim, risco=(necessario > [teto,(livre / passo)|int]|min and carregar and final > soc), previsto=(casa + a*v + d*vb/0.94)|round(0)|int, disponivel=disponivel|int) }}"
+  sensor:
+  - name: GB05 distribuição
+    default_entity_id: sensor.gb05_distribuicao
+    unique_id: gb05_distribuicao_v1
+    icon: mdi:transmission-tower
+    state: '{{ plano.motivo }}'
+    attributes:
+      plano: '{{ plano }}'
+      amostra: '{{ as_timestamp(now())|int if now().hour < 7 else 0 }}'
+- binary_sensor:
+  - name: GB05 margem estável
+    default_entity_id: binary_sensor.gb05_margem_estavel
+    unique_id: gb05_margem_estavel_v1
+    state: "{{ has_value('GBROLE_GRID_W_END') and\n   states('GBROLE_GRID_W_END')|float(99999) < states('input_number.gb05_objetivo')|float(0) - 260 and\n   states('GBROLE_BATTERY_W_END')|float(99999) < 150 }}"
+    delay_on: 00:00:30
+  - name: GB05 retoma carro bloqueada
+    default_entity_id: binary_sensor.gb05_retoma_carro_bloqueada
+    unique_id: gb05_retoma_carro_bloqueada
+    delay_on: 00:03:00
+    state: "{% set p = state_attr('sensor.gb05_distribuicao','plano') or {} %} {{ now().hour < 7 and is_state('input_select.gb05_modo','Propostas') and is_state('GBROLE_MASTER_END','on')\n   and is_state('GBROLE_SMART_CHARGING_END','off') and p.get('carro',false)\n   and (p.get('a',0) >= 6 or not p.get('valido',false) or is_state('input_boolean.gb05_retoma_enviada','on'))\n   and (p.get('agendado',false) or is_state('input_boolean.gb05_pausa_gestor','on') or\n     (is_state('GBROLE_VEHICLE_END','3') and states('GBROLE_EV_KW_END')|float(-1) < 0.15)) }}"
+  - name: GB05 retoma Deye bloqueada
+    default_entity_id: binary_sensor.gb05_retoma_deye_bloqueada
+    unique_id: gb05_retoma_deye_bloqueada
+    delay_on: 00:03:00
+    state: "{% set p = state_attr('sensor.gb05_distribuicao','plano') or {} %} {{ now().hour*60 + now().minute < 415 and is_state('input_select.gb05_modo','Propostas') and is_state('GBROLE_MASTER_END','on')\n   and is_state('GBROLE_SMART_CHARGING_END','off') and (p.get('dc',0) > 0 or (not p.get('recente',false) and is_state('GBROLE_WINTER_END','on') and states('GBROLE_SOC_END')|int(101) < states('input_number.gb05_meta_soc')|int(0)))\n   and (states('GBROLE_DC_LIMIT_END')|int(-1) <= 0 or\n        states('GBROLE_BATTERY_W_END')|float(0) > -80) }}"
+  - name: GB05 margem para subir wallbox
+    default_entity_id: binary_sensor.gb05_margem_para_subir_wallbox
+    unique_id: gb05_margem_subir_wallbox
+    state: "{% set p = state_attr('sensor.gb05_distribuicao','plano') or {} %} {% set ev = states('GBROLE_EV_LIMIT_END')|int(-1) %} {% set dc = states('GBROLE_DC_LIMIT_END')|int(-1) %} {% set rede = states('GBROLE_GRID_W_END')|float(99999) %} {{ now().hour < 7 and p.get('valido',false) and p.get('recente',false)\n   and ev >= 6 and p.get('a',0) > ev and dc >= 0 and p.get('dc',-2) == dc\n   and is_state('GBROLE_CHARGING_END','on')\n   and rede < states('input_number.gb05_objetivo')|float(0) - 400 }}"
+    delay_on: 00:00:30
+automation:
+- id: gb05_controlador_v1
+  alias: GB05 distribuir potência
+  mode: single
+  max_exceeded: silent
+  triggers:
+  - trigger: time_pattern
+    seconds: /5
+  - trigger: state
+    entity_id: sensor.gb05_distribuicao
+  - trigger: numeric_state
+    entity_id: GBROLE_GRID_W_END
+    above: 6499
+  conditions:
+  - condition: template
+    value_template: '{{ is_state(''input_select.gb05_modo'',''Propostas'') and is_state(''GBROLE_MASTER_END'',''on'') and is_state(''GBROLE_SMART_CHARGING_END'',''off'') and now().hour < 7 }}'
+  - condition: template
+    value_template: '{{ not (now().hour == 0 and now().minute == 0 and now().second < 5 and not state_attr(''sensor.gb05_distribuicao'',''amostra'')) }}'
+  actions:
+  - variables:
+      plano: '{{ state_attr(''sensor.gb05_distribuicao'',''plano'') or {} }}'
+      rede: '{{ [states(''GBROLE_GRID_W_END'')|float(99999), plano.get(''rede'',99999)]|max }}'
+      ev: '{{ states(''GBROLE_EV_LIMIT_END'')|int(-1) }}'
+      dc: '{{ states(''GBROLE_DC_LIMIT_END'')|int(-1) }}'
+      ligado: '{{ is_state(''GBROLE_CHARGER_END'',''on'') }}'
+      agendado: '{{ plano.get(''agendado'',false) and not ligado and is_state(''input_text.gb05_data'',now().date().isoformat()) }}'
+      pausa: '{{ is_state(''input_boolean.gb05_pausa_gestor'',''on'') or agendado }}'
+      pronto: "{{ plano.get('valido',false) and has_value('sensor.gb05_distribuicao') and\n   as_timestamp(now()) - as_timestamp(states.sensor.gb05_distribuicao.last_reported,0) < 20 and\n   has_value('GBROLE_GRID_W_END') and has_value('GBROLE_LOAD_W_END') and\n   as_timestamp(now()) - state_attr('sensor.gb05_distribuicao','amostra')|float(0) < 15 and\n   has_value('GBROLE_BATTERY_W_END') and ev >= 6 and dc >= 0 }}"
+      fim: '{{ now().hour*60 + now().minute >= plano.get(''fim'',420)|int(420) }}'
+      a: '{{ 0 if not pronto or rede >= 6800 or fim else ([6, plano.a]|min if rede >= 6500 else plano.a) }}'
+      d: '{{ 0 if not pronto or rede >= 6500 or now().hour*60 + now().minute >= 415 else plano.dc }}'
+      parado: "{{ is_state('GBROLE_CHARGER_END','off') and is_state('GBROLE_DISABLED_END','on')\n   and is_state('GBROLE_CONTACTOR_END','off')\n   and 0 <= states('GBROLE_EV_KW_END')|float(-1) < 0.05\n   and as_timestamp(now()) - as_timestamp(states.GBROLE_CHARGER_END.last_changed,0) > 25 }}"
+      estado_evse: '{{ states(''GBROLE_FAULT_END'')|float(-1) }}'
+      sem_erro: '{{ estado_evse in [0,1] }}'
+      contactor_coerente: "{{ (estado_evse == 0 and is_state('GBROLE_CONTACTOR_END','off')) or\n   (estado_evse == 1 and is_state('GBROLE_CONTACTOR_END','on')) }}"
+      pwm_ok: "{{ ligado and sem_erro and contactor_coerente and is_state('GBROLE_DISABLED_END','off')\n   and states('GBROLE_PWM_END')|int(-2) == ev\n   and 0 <= states('GBROLE_ACTUAL_A_END')|float(99) <= ev+0.6\n   and as_timestamp(now()) - as_timestamp(states.GBROLE_EV_LIMIT_END.last_changed,0) > 25 }}"
+      subir: "{{ pronto and not plano.get('reserva_pendente',false)\n   and plano.get('recente',false) and is_state('binary_sensor.gb05_margem_estavel','on')\n   and as_timestamp(now()) - as_timestamp(states.GBROLE_GRID_W_END.last_reported,0) < 125\n   and as_timestamp(now()) - as_timestamp(states.GBROLE_LOAD_W_END.last_reported,0) < 125\n   and states('GBROLE_DC_ECHO_END')|int(-2) == dc\n   and as_timestamp(now()) - as_timestamp(states.GBROLE_DC_LIMIT_END.last_changed,0) > 30\n   and rede < states('input_number.gb05_objetivo')|float(0) - 260\n   and states('GBROLE_BATTERY_W_END')|float(99999) < 150 }}"
+      pedido: '{{ is_state(''input_boolean.gb05_retoma_enviada'',''on'') }}'
+      retomar: "{{ pausa and is_state('input_boolean.gb05_retoma_enviada','off') and parado and not fim and subir and a >= 6 and ev == 6 and d >= dc and sem_erro and estado_evse == 0\n   and is_state('GBROLE_VEHICLE_END','2')\n   and states('GBROLE_CABLE_A_END')|int(0) >= 6\n   and as_timestamp(now()) - as_timestamp(states.GBROLE_EV_LIMIT_END.last_changed,0) > 25\n   and (agendado or as_timestamp(now()) - as_timestamp(states.input_boolean.gb05_pausa_gestor.last_changed,0) > 60)\n   and rede + 6*states('GBROLE_GRID_V_END')|float(255) <= states('input_number.gb05_objetivo')|float(0) }}"
+  - if: '{{ pedido and not pausa }}'
+    then:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.gb05_retoma_enviada
+  - if: "{{ ligado and (not pronto or fim or rede >= 6800 or\n   (pausa and pedido and (not sem_erro or\n      (as_timestamp(now()) - as_timestamp(states.GBROLE_CHARGER_END.last_changed,0) > 30\n       and is_state('GBROLE_CONTACTOR_END','on') and not pwm_ok) or\n      (as_timestamp(now()) - as_timestamp(states.input_boolean.gb05_retoma_enviada.last_changed,0) > 180\n       and states('GBROLE_EV_KW_END')|float(-1) < 0.15))) or\n   (a == 0 and (plano.get('carro',false) or states('GBROLE_EV_W_END')|float(0) > 150))) }}"
+    then:
+    - if: '{{ pausa and pedido and not fim and sem_erro and (not pronto or a == 0 or rede >= 6800) }}'
+      then:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.gb05_retoma_enviada
+    - if: '{{ not pausa and not fim and states(''GBROLE_VEHICLE_END'') in [''2'',''3''] }}'
+      then:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.gb05_pausa_gestor
+    - event: gb05_proposal
+      event_data:
+        operation: switch.turn_off
+        destination: GBROLE_CHARGER_END
+        parameters: {}
+  - if: '{{ dc > d }}'
+    then:
+    - event: gb05_proposal
+      event_data:
+        operation: number.set_value
+        destination: GBROLE_DC_LIMIT_END
+        parameters:
+          value: '{{ d }}'
+  - variables:
+      novo: "{% if a == 0 or not ligado or pausa %}6 {% elif ev > a and a >= 6 and d > dc and plano.get('recente',false)\n      and is_state('input_select.gb05_prioridade','Automática')\n      and rede <= states('input_number.gb05_objetivo')|float(0)\n      and ev <= states('input_number.gb05_limite_carro')|int(0)\n      and ev <= states('GBROLE_CABLE_A_END')|int(0)\n      and ev * [210,states('GBROLE_GRID_V_END')|float(255)]|max\n          + dc * [45,states('GBROLE_BATTERY_V_END')|float(62)]|max / 0.94 <= plano.disponivel %}\n  {{ ev - 1 if as_timestamp(now()) - as_timestamp(states.GBROLE_EV_LIMIT_END.last_changed,0) >= 5 else ev }}\n{% elif ev > a %}{{ a }} {% elif subir and pwm_ok and ev < a and d == dc\n      and is_state('binary_sensor.gb05_margem_para_subir_wallbox','on')\n      and rede < states('input_number.gb05_objetivo')|float(0) - 400\n      and as_timestamp(now()) - as_timestamp(states.GBROLE_EV_LIMIT_END.last_changed,0) >= 30\n      and is_state('GBROLE_CHARGING_END','on') %}\n  {{ ev + 1 }}\n{% else %}{{ ev }}{% endif %}"
+  - if: '{{ (ligado or pausa) and ev >= 6 and (novo != ev or states(''GBROLE_MANUAL_AC_END'')|int(-1) != novo) }}'
+    then:
+    - event: gb05_proposal
+      event_data:
+        operation: input_number.set_value
+        destination: GBROLE_MANUAL_AC_END
+        parameters:
+          value: '{{ novo }}'
+    - if: '{{ novo != ev }}'
+      then:
+      - event: gb05_proposal
+        event_data:
+          operation: number.set_value
+          destination: GBROLE_EV_LIMIT_END
+          parameters:
+            value: '{{ novo }}'
+  - if: "{{ subir and not retomar and dc < d and\n   ((parado and (not pedido or as_timestamp(now()) - as_timestamp(states.input_boolean.gb05_retoma_enviada.last_changed,0) > 60))\n    or (not pausa and pwm_ok and novo == ev and ev <= a))\n   and rede + 320 <= states('input_number.gb05_objetivo')|float(0) }}"
+    then:
+    - event: gb05_proposal
+      event_data:
+        operation: number.set_value
+        destination: GBROLE_DC_LIMIT_END
+        parameters:
+          value: '{{ [dc+5,d]|min }}'
+  - if: "{{ pausa and (fim or is_state('GBROLE_VEHICLE_END','1') or\n   (pedido and ligado and pronto and a >= 6 and pwm_ok and ev == 6\n    and as_timestamp(states.GBROLE_CHARGER_END.last_changed,0) > as_timestamp(states.input_boolean.gb05_pausa_gestor.last_changed,0)\n    and is_state('GBROLE_VEHICLE_END','3') and is_state('GBROLE_CONTACTOR_END','on')\n    and as_timestamp(now()) - as_timestamp(states.GBROLE_CONTACTOR_END.last_changed,0) >= 25\n    and states('GBROLE_EV_KW_END')|float(0) > 0.15)) }}"
+    then:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.gb05_pausa_gestor
+  - if: "{{ retomar and (is_state('input_boolean.gb05_pausa_gestor','on') or\n   (agendado and is_state('input_text.gb05_data',now().date().isoformat())))\n   and is_state('input_select.gb05_modo','Propostas') and is_state('GBROLE_MASTER_END','on')\n   and is_state('GBROLE_SMART_CHARGING_END','off') and now().hour*60+now().minute < plano.fim\n   and is_state('GBROLE_VEHICLE_END','2') and is_state('GBROLE_DISABLED_END','on')\n   and states('GBROLE_EV_LIMIT_END')|float(-1) == 6 and states('GBROLE_FAULT_END')|float(-1) == 0 }}"
+    then:
+    - if: '{{ agendado }}'
+      then:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.gb05_pausa_gestor
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.gb05_data
+        data:
+          value: Nenhuma
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.gb05_retoma_enviada
+    - event: gb05_proposal
+      event_data:
+        operation: switch.turn_on
+        destination: GBROLE_CHARGER_END
+        parameters: {}
+- id: gb05_agendar_v1
+  alias: GB05 autorizar um carregamento
+  mode: single
+  triggers:
+  - trigger: state
+    entity_id: input_button.gb05_carregar
+    to: null
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.from_state is not none and trigger.to_state is not none and trigger.to_state.state not in [''unknown'',''unavailable''] and trigger.from_state.state != ''unavailable'' }}'
+  actions:
+  - variables:
+      data_alvo: '{{ (now().date() + timedelta(days=1 if now().hour >= 7 else 0)).isoformat() }}'
+      impedimento: '{% set fim = (state_attr(''input_datetime.gb05_fim'',''hour'')|int(0))*60 + state_attr(''input_datetime.gb05_fim'',''minute'')|int(0) %} {% if not is_state(''input_select.gb05_modo'',''Propostas'') or not is_state(''GBROLE_MASTER_END'',''on'') %}Seleciona Propostas e ativa a gestão noturna e a gestão conjunta. {% elif not is_state(''GBROLE_SMART_CHARGING_END'',''off'') %}Desliga o Smart Charging solar. {% elif not (0 < fim <= 420) or (now().hour < 7 and now().hour*60+now().minute >= fim) %}Confirma a hora de fim do carro. {% elif not is_state(''GBROLE_VEHICLE_END'',''2'') %}Confirma que o cabo está ligado e o carro está em espera. {% elif not is_state(''GBROLE_DISABLED_END'',''on'') or not is_state(''GBROLE_CHARGER_END'',''off'') or not is_state(''GBROLE_CONTACTOR_END'',''off'') %}A wallbox deve estar desligada para agendar. {% elif not is_state(''input_boolean.gb05_pausa_gestor'',''off'') %}Existe uma retoma pendente. {% elif states(''GBROLE_FAULT_END'')|float(-1) != 0 or states(''GBROLE_CABLE_A_END'')|float(0) < 6 %}Verifica o cabo e o estado da wallbox. {% else %}OK{% endif %}'
+  - if: '{{ impedimento | trim == ''OK'' }}'
+    then:
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.gb05_data
+      data:
+        value: '{{ data_alvo }}'
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: gb05_sem_autorizacao
+    else:
+    - action: persistent_notification.create
+      data:
+        notification_id: gb05_sem_autorizacao
+        title: Agendamento não efetuado
+        message: '{{ impedimento | trim }}'
+- id: gb05_expirar_v1
+  alias: GB05 cancelar ou expirar autorização
+  mode: queued
+  triggers:
+  - trigger: state
+    entity_id: input_button.gb05_cancelar
+    to: null
+    id: cancelar
+  - trigger: state
+    entity_id: GBROLE_VEHICLE_END
+    to: '1'
+    id: cabo
+  - trigger: state
+    entity_id: GBROLE_DISABLED_END
+    to: 'off'
+    id: ligada
+  - trigger: state
+    entity_id:
+    - input_select.gb05_modo
+    - GBROLE_MASTER_END
+    - GBROLE_SMART_CHARGING_END
+    id: modo
+  - trigger: time
+    at: 07:00:00
+    id: fim
+  - trigger: time
+    at: input_datetime.gb05_fim
+    id: fim
+  - trigger: time_pattern
+    minutes: /1
+    id: prazo
+  - trigger: event
+    event_type: call_service
+    event_data:
+      domain: switch
+    id: manual
+  conditions:
+  - condition: template
+    value_template: "{% set dia = states('input_text.gb05_data') %} {% set hoje = now().date().isoformat() %} {% set fim = [420, (state_attr('input_datetime.gb05_fim','hour')|int(0))*60 + state_attr('input_datetime.gb05_fim','minute')|int(0)]|min %} {% if dia | length != 10 %}false {% elif trigger.id == 'cancelar' %}{{ trigger.from_state is not none and trigger.from_state.state != 'unavailable' and trigger.to_state is not none and trigger.to_state.state not in ['unknown','unavailable'] }} {% elif trigger.id == 'manual' %}\n  {% set alvos = trigger.event.data.service_data.get('entity_id',[]) or [] %}\n  {{ trigger.event.context.user_id is not none and trigger.event.context.parent_id is none and ('GBROLE_CHARGER_END' in alvos or 'GBROLE_DISABLED_END' in alvos) }}\n{% elif trigger.id == 'modo' %}{{ is_state('GBROLE_MASTER_END','off') or is_state('GBROLE_SMART_CHARGING_END','on') or states('input_select.gb05_modo') in ['Simulação','Desligado'] }} {% elif trigger.id in ['fim','prazo'] %}{{ dia < hoje or (dia == hoje and now().hour*60+now().minute >= fim) or is_state('GBROLE_VEHICLE_END','1') }} {% else %}true{% endif %}"
+  actions:
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.gb05_data
+    data:
+      value: Nenhuma
+  - if: '{{ trigger.id in [''fim'',''prazo'',''cabo'',''modo''] }}'
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: gb05_sem_autorizacao
+        title: Agendamento do carro cancelado
+        message: Verifica o cabo, a hora de fim e a gestão noturna. A autorização já não está ativa.
+- id: gb05_contador_v1
+  alias: GB05 guardar contador inicial
+  triggers:
+  - trigger: time
+    at: 00:00:00
+  actions:
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.gb05_contador_inicio
+    data:
+      value: '{{ states(''GBROLE_SESSION_KWH_END'')|float(-1)|round(3) }}'
+- id: gb05_reserva_v1
+  alias: GB05 conservar carga alcançada
+  mode: restart
+  triggers:
+  - trigger: time
+    at:
+    - 02:58:00
+    - 03:00:00
+    - 06:55:02
+  - trigger: state
+    entity_id: GBROLE_SOC_END
+    to: null
+  - trigger: time_pattern
+    minutes: /2
+    seconds: 15
+  conditions:
+  - condition: template
+    value_template: "{% set m = now().hour*60 + now().minute %} {% set soc = states('GBROLE_SOC_END')|int(-1) %} {% set alvo = states('GBROLE_SLOT2_SOC_END')|int(-1) %} {% set eco = states('GBROLE_SOC_ECHO_END')|int(-1) %} {{ 178 <= m < 420 and is_state('input_boolean.gb05_reserva','on')\n   and is_state('GBROLE_WINTER_END','on')\n   and is_state('input_select.gb05_modo','Propostas')\n   and is_state('GBROLE_MASTER_END','on')\n   and is_state('GBROLE_SMART_CHARGING_END','off')\n   and is_state('GBROLE_WINTER_SCRIPT_END','off')\n   and is_state('GBROLE_INVERTER_ONLINE_END','on')\n   and states('GBROLE_TIME2_END')|int(-1) == 300\n   and states('GBROLE_TIME3_END')|int(-1) == 700\n   and states('GBROLE_FLAGS2_END')|int(-1) in [4,5]\n   and 20 <= alvo < soc <= 100 and 20 <= eco < soc }}"
+  actions:
+  - variables:
+      reserva: '{{ states(''GBROLE_SOC_END'')|int(-1) }}'
+  - condition: template
+    value_template: '{{ 100 >= reserva > states(''GBROLE_SLOT2_SOC_END'')|int(101) >= 20 }}'
+  - event: gb05_proposal
+    event_data:
+      operation: switch.turn_off
+      destination: GBROLE_SLOT2_GRID_END
+      parameters: {}
+  - event: gb05_proposal
+    event_data:
+      operation: number.set_value
+      destination: GBROLE_SLOT2_SOC_END
+      parameters:
+        value: '{{ reserva }}'
+  - wait_template: "{{ states('GBROLE_SOC_ECHO_END')|int(-1) >= reserva\n   and states('GBROLE_FLAGS2_END')|int(-1) == 4\n   and is_state('GBROLE_SLOT2_GRID_END','off') }}"
+    timeout: 00:01:30
+    continue_on_timeout: true
+  - if: '{{ not wait.completed and now().hour < 7 }}'
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: gb05_reserva_sem_eco
+        title: Verificar reserva do Deye
+        message: O Deye não confirmou a reserva de {{ reserva }}% no segundo horário ou o fim da carga pela rede em 90 segundos.
+- id: gb05_fim_v1
+  alias: GB05 terminar carga e devolver controlo
+  mode: restart
+  triggers:
+  - trigger: time
+    at: 07:00:00
+  - trigger: time
+    at: input_datetime.gb05_fim
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: input_select.gb05_modo
+    state: Propostas
+  - condition: state
+    entity_id: GBROLE_MASTER_END
+    state: 'on'
+  - condition: state
+    entity_id: GBROLE_SMART_CHARGING_END
+    state: 'off'
+  - condition: template
+    value_template: '{{ (now().hour == 7 and now().minute < 5) or (trigger.platform == ''time'' and now().hour < 7) }}'
+  actions:
+  - event: gb05_proposal
+    event_data:
+      operation: switch.turn_off
+      destination: GBROLE_CHARGER_END
+      parameters: {}
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.gb05_pausa_gestor
+  - if: '{{ now().hour == 7 }}'
+    then:
+    - event: gb05_proposal
+      event_data:
+        operation: switch.turn_off
+        destination:
+        - GBROLE_SLOT1_GRID_END
+        - GBROLE_SLOT2_GRID_END
+        - GBROLE_SLOT3_GRID_END
+        parameters: {}
+    - delay: 00:00:15
+    - if: '{{ is_state(''GBROLE_CHARGER_END'',''on'') and is_state(''GBROLE_SMART_CHARGING_END'',''off'') }}'
+      then:
+      - event: gb05_proposal
+        event_data:
+          operation: switch.turn_off
+          destination: GBROLE_CHARGER_END
+          parameters: {}
+- id: gb05_modo_manual_v1
+  alias: GB05 respeitar comandos manuais
+  triggers:
+  - trigger: state
+    entity_id:
+    - GBROLE_MANUAL_AC_END
+    - GBROLE_MANUAL_POWER_END
+    - GBROLE_EV_LIMIT_END
+  conditions:
+  - condition: template
+    value_template: '{{ is_state(''input_select.gb05_modo'',''Propostas'') and is_state(''GBROLE_MASTER_END'',''on'') and is_state(''GBROLE_SMART_CHARGING_END'',''off'') and now().hour < 7 and trigger.to_state is not none and trigger.to_state.context.user_id is not none and trigger.to_state.context.parent_id is none }}'
+  actions:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.gb05_modo
+    data:
+      option: Desligado
+  - action: persistent_notification.create
+    data:
+      notification_id: gb05_manual
+      title: Controlo manual
+      message: Gestão noturna desligada por alteração manual da corrente. Para limitar sem sair do automático, usa Máximo do carro.
+- id: gb05_limpar_pausa_v1
+  alias: GB05 cancelar retoma automática
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_select.gb05_modo
+    - GBROLE_SMART_CHARGING_END
+    - GBROLE_MASTER_END
+  - trigger: time
+    at: 07:00:00
+  conditions:
+  - condition: template
+    value_template: '{{ not (is_state(''input_select.gb05_modo'',''Propostas'') and is_state(''GBROLE_MASTER_END'',''on'') and is_state(''GBROLE_SMART_CHARGING_END'',''off'') and now().hour < 7) and is_state(''input_boolean.gb05_pausa_gestor'',''on'') }}'
+  actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.gb05_pausa_gestor
+- id: gb05_cancelar_sessao_v2
+  alias: GB05 cancelar pausa por sessão ou comando
+  mode: restart
+  triggers:
+  - trigger: state
+    entity_id: GBROLE_VEHICLE_END
+    to: '1'
+    id: cabo
+  - trigger: event
+    event_type: call_service
+    event_data:
+      domain: switch
+    id: comando
+  - trigger: homeassistant
+    event: start
+    id: arranque
+  conditions:
+  - condition: state
+    entity_id: input_boolean.gb05_pausa_gestor
+    state: 'on'
+  - condition: template
+    value_template: "{% if trigger.id != 'comando' %}true{% else %}\n  {% set ev = trigger.event %}\n  {% set alvos = ev.data.service_data.get('entity_id',[]) %}\n  {{ ev.context.user_id is not none and ev.context.parent_id is none and\n     ('GBROLE_CHARGER_END' in alvos or 'GBROLE_DISABLED_END' in alvos) }}\n{% endif %}"
+  actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.gb05_pausa_gestor
+- id: gb05_alerta_retoma_v2
+  alias: GB05 alertar bloqueio de retoma
+  mode: parallel
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.gb05_retoma_carro_bloqueada
+    to: 'on'
+    id: carro
+  - trigger: state
+    entity_id: binary_sensor.gb05_retoma_deye_bloqueada
+    to: 'on'
+    id: deye
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: gb05_retoma_{{ trigger.id }}
+      title: Carga sem resposta · {{ 'Wallbox' if trigger.id == 'carro' else 'Deye' }}
+      message: '{% set p = state_attr(''sensor.gb05_distribuicao'',''plano'') or {} %} Às {{ now().strftime(''%Hh%M'') }} a carga estava pendente há pelo menos 3 minutos. {{ p.get(''ev_diag'' if trigger.id == ''carro'' else ''dc_diag'',''Verificar leituras'') }}. Consulta Energia noturna → Verificação.'
+- id: gb05_vigiar_v1
+  alias: GB05 verificar resposta e meta
+  triggers:
+  - trigger: time_pattern
+    minutes: /3
+    seconds: 30
+  conditions:
+  - condition: template
+    value_template: '{{ is_state(''input_select.gb05_modo'',''Propostas'') and is_state(''GBROLE_MASTER_END'',''on'') and is_state(''GBROLE_SMART_CHARGING_END'',''off'') and now().hour < 7 }}'
+  actions:
+  - variables:
+      plano: '{{ state_attr(''sensor.gb05_distribuicao'',''plano'') or {} }}'
+      sem_resposta: "{{ not plano.get('valido',false) or not has_value('GBROLE_DC_LIMIT_END') or\n   (states('GBROLE_DC_ECHO_END')|int(-1) != states('GBROLE_DC_LIMIT_END')|int(-2)\n   and as_timestamp(now()) - as_timestamp(states.GBROLE_DC_LIMIT_END.last_changed,0) > 150) or\n   (states('GBROLE_ACTUAL_A_END')|float(0) > states('GBROLE_EV_LIMIT_END')|float(0) + 1 and\n   as_timestamp(now()) - as_timestamp(states.GBROLE_EV_LIMIT_END.last_changed,0) > 30) }}"
+  - if: '{{ sem_resposta }}'
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: gb05_verificar
+        title: Verificar carregamentos
+        message: Não foi possível confirmar os sensores ou as correntes. Verifica a wallbox e o Deye.
+    - if: '{{ is_state(''GBROLE_CHARGER_END'',''on'') and states(''GBROLE_VEHICLE_END'') in [''2'',''3''] and now().hour*60 + now().minute < plano.get(''fim'',0) }}'
+      then:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.gb05_pausa_gestor
+    - event: gb05_proposal
+      event_data:
+        operation: switch.turn_off
+        destination: GBROLE_CHARGER_END
+        parameters: {}
+    - event: gb05_proposal
+      event_data:
+        operation: number.set_value
+        destination: GBROLE_DC_LIMIT_END
+        parameters:
+          value: 0
+  - if: '{{ plano.get(''risco'',false) and now().hour >= 5 }}'
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: gb05_meta_risco
+        title: Meta do Deye em risco
+        message: O limite de carga pode ser insuficiente para alcançar a meta até às 06h55.

@@ -7,3 +7,5 @@ Please never upload private configurations, real histories, tokens, backups, log
 The project models decisions under simplifying assumptions. It should not be used as an electrical protection system or as a source of commands for equipment.
 
 The separate dashboard card runs in the Home Assistant frontend. It reads configured states and stores entity IDs in the dashboard configuration. It does not send telemetry or invoke services. As with all custom cards, install only reviewed code and restrict dashboard access appropriately.
+
+The Night beta is intended for mock entities in isolated test instances. Generated YAML, proposal events and traces may contain local identifiers. Keep them private.

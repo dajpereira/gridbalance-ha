@@ -2,17 +2,19 @@
 
 **Monitor EV charging, home storage and the grid in Home Assistant, or try the separate offline simulator.**
 
-Experimental v0.3.0 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
+Simulation beta v0.5.0-beta.1 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
 
-## Help test GridBalance Night · v0.4.0-beta.1
+## The oven turns on. Which battery waits?
 
-[Download the beta](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.4.0-beta.1) · [English guide](https://github.com/dajpereira/gridbalance-ha/blob/v0.4.0-beta.1/docs/automatic.md#english) · [Guia em português](https://github.com/dajpereira/gridbalance-ha/blob/v0.4.0-beta.1/docs/automatic.md)
+[**Try GridBalance Night in your browser**](https://dajpereira.github.io/gridbalance-ha/night/#en) · [**Experimentar em português**](https://dajpereira.github.io/gridbalance-ha/night/#pt) · [Download v0.5.0-beta.1](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.5.0-beta.1)
 
-**Use an isolated Home Assistant test instance, mock entities and simulation only.** The controller is a separate manual install. Active mode can change current limits and stop charging. It has not been tested on physical equipment. The stable v0.3.0 Marketplace card remains read-only.
+Try **Fill demo** to map 41 fictional entities and export a Home Assistant simulation package. No account or hardware needed to explore the picker. To test the 11 automations, use an isolated HA instance with mock entities. The browser builds the YAML locally. The package emits proposals without sending device commands.
 
-Try increasing simulated household load and grid import during a mock session. [Share a synthetic scenario](https://github.com/dajpereira/gridbalance-ha/issues/new?template=scenario.md) with your priority, expected response and suggested AC/DC limits before and after the change. Omit private data.
+**Desafio de 1 kW** · No [simulador de potência](https://dajpereira.github.io/gridbalance-ha/), aumenta o consumo da casa e compara as prioridades. No configurador, escolhe **Preencher exemplo** para explorar as entidades. Testa o YAML apenas num HA isolado com entidades fictícias.
 
-**Em português** · Testa apenas num HA isolado com entidades fictícias e “Simulação sem comandos” selecionada. O controlador experimental instala-se à parte. Indica a prioridade escolhida e as sugestões de corrente antes e depois de aumentar o consumo simulado.
+[Setup guide · Guia de teste](https://github.com/dajpereira/gridbalance-ha/blob/v0.5.0-beta.1/docs/night-package.md) · [Missing a field? · Falta uma entidade?](https://github.com/dajpereira/gridbalance-ha/issues/new?template=night-beta.md)
+
+Keep exports private. The [stable v0.3.0 card](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.3.0) remains read-only.
 
 ## Dashboard card · experimental
 
@@ -56,7 +58,7 @@ GridBalance HA lets you explore those decisions in your browser. The project gre
 
 ## Try it in a minute
 
-1. Download and extract the source ZIP. Open **`index.html`** in a modern browser. Keep the two JavaScript files and the stylesheet next to it. If you have the single-file edition, simply open **`gridbalance-ha-v0.3.0.html`** instead.
+1. Download and extract the source ZIP. Open **`index.html`** in a modern browser. Keep the two JavaScript files and the stylesheet next to it. If you have the single-file edition, simply open **`gridbalance-ha-v0.5.0-beta.1.html`** instead.
 2. Start with **Demand spikes**. The cursor starts 3 h 9 min into the simulation. The house load has just increased. Drag the cursor to inspect how the two chargers respond.
 3. Switch between **Automatic**, **Car** and **Battery**. Watch the final battery percentage and EV energy change. **Reset** restores all model inputs.
 4. Choose **Sensor outage** to see a pause and restart. Try a base demand above the grid target to see the case where stopping both chargers still leaves the house above target.

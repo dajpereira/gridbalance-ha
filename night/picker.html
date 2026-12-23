@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>GridBalance Night · EV and home battery simulation for Home Assistant</title>
+<meta name="description" content="Try 11 overnight charging automations with mock entities. Build a simulation package for Home Assistant without sending commands to your devices.">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1020px;padding:0 4vw;font:16px/1.5 system-ui;color:#172e3c;background:#f2f6f7}
+header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;padding:18px 0}
+a{color:#00625b;text-underline-offset:4px}article{background:linear-gradient(120deg,#102439,#10464c);color:white;padding:clamp(20px,4vw,48px);border-radius:24px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.07;letter-spacing:-.04em;margin:.4em 0;max-width:21ch}p{max-width:64ch}
+small{letter-spacing:.1em;color:#9beacb;font-weight:bold}article a{color:white}article p{color:#d5e7ee}
+button,input,textarea{font:inherit;border:1px solid #aac2cb;border-radius:10px;padding:11px 15px}
+button{color:white;background:#096458;cursor:pointer;border:none;font-weight:650}button:hover{filter:brightness(1.13)}
+article button{background:#a9f6be;color:#113e39}header button{padding:6px 12px}
+section,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+label{font-weight:550;min-width:0}input,textarea{width:100%;margin-top:5px;font-weight:400;display:block}
+details{margin-top:18px;background:white;border-radius:16px;padding:16px}summary{cursor:pointer;font-weight:700}
+.grid,section{margin-top:16px}footer{position:sticky;bottom:0;background:#f2f6f7;border-top:1px solid #cadfe4;padding:14px 0;margin-top:24px}
+progress{accent-color:#096458;width:110px}output{color:#83331e}input:focus{outline:2px solid teal}header a{margin-right:12px}
+</style>
+<header><strong>◒ GridBalance HA</strong><div><a href="https://github.com/dajpereira/gridbalance-ha">GitHub</a><button id="lang">PT</button></div></header>
+<article><small id="badge"></small><h1 id="title"></h1><p id="lead"></p>
+<div class="row"><button id="demo"></button><a id="guide" href="https://github.com/dajpereira/gridbalance-ha/blob/v0.5.0-beta.1/docs/night-package.md"></a></div></article>
+<p id="privacy"></p>
+<div class="grid"><label><span id="cap"></span><input type="number" min="1000" max="100000" id="capacity" required></label>
+<label><span id="list"></span><textarea rows="1" id="source" placeholder="sensor.demo_import"></textarea></label></div>
+<div id="groups"></div>
+<p><a id="feedback" href="https://github.com/dajpereira/gridbalance-ha/issues/new?template=night-beta.md"></a></p>
+<footer><button id="save"></button><progress max="41" value="0"></progress><b id="count"></b><output aria-live="polite"></output></footer>
+<script>
+const [roles,template]=/*DATA*/null;
+const q=s=>document.querySelector(s), fields={}, lists={};
+const names={
+inverter_online:'Comunicação com inversor OK',grid_relay:'Relé de rede fechado',charging:'Carga EV ativa',contactor:'Contactor fechado',
+master:'Gestão conjunta autorizada',winter:'Carga noturna da bateria autorizada',smart_charging:'Outro gestor solar ativo',max_dc_w:'Máximo DC (W)',manual_ac:'Pedido de corrente EV (A)',grid_limit_a:'Limite AC (A)',manual_power:'Potência manual EV',dc_limit:'Limite DC (A)',slot1_soc:'Meta 00–03 h (%)',slot2_soc:'Reserva 03–07 h (%)',ev_limit:'Limite EV (A)',winter_script:'Script de atualização de horários',
+battery_w:'Bateria (W, carga negativa)',soc:'Carga da bateria (%)',battery_v:'Tensão bateria (V)',ct_w:'Pinça CT (W)',grid_w:'Rede (W, importação positiva)',grid_v:'Rede (V)',load_w:'Consumo incluindo EV (W)',dc_echo:'Confirmação do limite DC (A)',flags2:'Flags do segundo horário',soc_echo:'Reserva confirmada (%)',time2:'Início do segundo horário (HHMM)',time3:'Início do terceiro horário (HHMM)',pwm:'PWM anunciado (A)',fault:'Máscara de erros EVSE',actual_a:'Corrente medida EV (A)',session_kwh:'Energia da sessão (kWh)',cable_a:'Limite do cabo (A)',ev_kw:'Potência EV (kW)',ev_w:'Potência EV (W)',vehicle:'Estado do veículo',slot1_grid:'Carga da rede 00–03 h',slot2_grid:'Carga da rede 03–07 h',slot3_grid:'Carga da rede após 07 h',charger:'Carregador ligado',disabled:'Carregador inibido'};
+const en="Inverter communication OK|Grid relay closed|EV charging|Contactor closed|Joint control authorized|Winter battery charging enabled|Other solar controller active|Max DC power (W)|Manual EV request (A)|AC ceiling (A)|Manual EV power|DC limit (A)|00–03 target (%)|03–07 reserve (%)|EV limit (A)|Schedule update script|Battery (W, negative when charging)|State of charge (%)|Battery voltage (V)|CT clamp (W)|Grid (W, positive import)|Grid voltage (V)|Load including EV (W)|Confirmed DC limit (A)|Slot 2 flags|Confirmed reserve (%)|Slot 2 start (HHMM)|Slot 3 start (HHMM)|Advertised PWM (A)|EVSE fault mask|Measured EV current (A)|Session energy (kWh)|Cable limit (A)|EV power (kW)|EV power (W)|Vehicle state|Grid charge 00–03|Grid charge 03–07|Grid charge after 07|Charger enabled|Charger inhibited".split('|');
+let pt=location.hash==='#pt'||(location.hash!=='#en'&&navigator.language.startsWith('pt'));
+const groups=[[0,'Interlocks','Proteções'],[4,'Settings and limits','Definições e limites'],[16,'Home and inverter','Casa e inversor'],[28,'EV and charging windows','Veículo e horários']];
+let section;
+Object.entries(roles).forEach(([k,d],n)=>{
+ const g=groups.find(g=>g[0]===n);
+ if(g){let box=document.createElement('details');box.open=!n;section=document.createElement('section');box.append(document.createElement('summary'),section);q('#groups').append(box)}
+ if(!lists[d]){let l=document.createElement('datalist');l.id=d;lists[d]=l;document.body.append(l)}
+ let label=document.createElement('label'),i=document.createElement('input');
+ i.placeholder=d+'.…';i.setAttribute('list',d);i.autocomplete='off';i.id='role_'+k;
+ fields[k]=i;label.append(document.createElement('span'),i);section.append(label)
+});
+function language(){
+ document.documentElement.lang=pt?'pt':'en';
+ const pairs={lang:['PT','EN'],badge:['SIMULATION ONLY','SÓ SIMULAÇÃO'],title:['The oven turns on. Which battery waits?','O forno liga. Qual das baterias espera?'],
+ lead:['Build a Home Assistant test package for EV and home battery charging. Try 11 automations with fictional entity names. No device commands.','Cria um pacote de teste para repartir a potência entre o carro e a bateria de casa. Experimenta 11 automações com nomes fictícios, sem comandos aos equipamentos.'],
+ demo:['Fill demo','Preencher exemplo'],guide:['Test guide','Guia de teste'],privacy:['Fill the demo and download the YAML. Names are processed locally. Keep exports private. Use a separate test instance with mock entities. The file does not create device readings.','Preenche o exemplo e descarrega o YAML. Os nomes são tratados localmente. Guarda o ficheiro em privado. Usa um HA isolado com entidades fictícias. O ficheiro não cria leituras.'],
+ cap:['Battery capacity (Wh)','Capacidade da bateria (Wh)'],list:['Optional entity list, one ID per line','Lista opcional de entidades, uma por linha'],feedback:['Missing an entity? Share feedback without private data →','Falta uma entidade? Partilha a tua experiência sem dados privados →'],save:['Download simulation YAML','Descarregar simulação YAML']};
+ for(const [id,p] of Object.entries(pairs))q('#'+id).textContent=p[+pt]+(id==='badge'?' · v0.5.0-beta.1':'');
+ q('#guide').hash=pt?'':'english';
+ document.querySelectorAll('summary').forEach((el,n)=>el.textContent=groups[n][pt?2:1]);
+ Object.keys(fields).forEach((k,n)=>fields[k].previousSibling.textContent=pt?names[k]:en[n]);
+}
+function update(){const n=Object.values(fields).filter(i=>i.value).length;q('#count').textContent=n+' / 41';q('progress').value=n;q('output').textContent=''}
+language();update();q('#lang').onclick=()=>{pt=!pt;language();update()};document.addEventListener('input',update);
+q('#source').oninput=e=>{
+ const ids=e.target.value.split(/\s+/);
+ for(const [d,l] of Object.entries(lists))l.replaceChildren(...ids.filter(s=>s.startsWith(d+'.')).map(s=>new Option(s,s)))
+};
+q('#demo').onclick=()=>{
+ q('#capacity').value ||= 10000;
+ for(const [k,i] of Object.entries(fields))i.value ||= roles[k]+'.mock_'+k
+ update()
+};
+q('#save').onclick=()=>{
+ const status=q('output'),cap=q('#capacity'),seen=new Set();
+ if(!cap.checkValidity()){cap.reportValidity();return}
+ for(const [k,i] of Object.entries(fields)){
+  let [d,id,...rest]=i.value.split('.');
+  if(d!==roles[k]||rest.length||!id||! /^(?!gb05_)[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(id)||seen.has(i.value)){
+   i.closest('details').open=true;status.textContent=pt?'Verifica o domínio, o nome e eventuais duplicados.':'Check domain, name and duplicates.';i.focus();return
+  }
+  seen.add(i.value)
+ }
+ const yaml=template.replace(/GBROLE_([A-Z0-9_]+?)_END/g,(_,k)=>fields[k.toLowerCase()].value).replaceAll('GB_CAPACITY_WH',String(Number(cap.value)));
+ const a=document.createElement('a');a.download='gb05_simulation.yaml';
+ a.href=URL.createObjectURL(new Blob([yaml],{type:'text/yaml'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);status.textContent=pt?'Gerado localmente.':'Generated locally.'
+};
+</script></html>
