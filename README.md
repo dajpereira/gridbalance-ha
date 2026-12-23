@@ -4,6 +4,16 @@
 
 Experimental v0.3.0 · English and Português · MIT · [Guia em português](docs/pt-PT.md)
 
+## Help test GridBalance Night · v0.4.0-beta.1
+
+[Download the beta](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.4.0-beta.1) · [English guide](https://github.com/dajpereira/gridbalance-ha/blob/v0.4.0-beta.1/docs/automatic.md#english) · [Guia em português](https://github.com/dajpereira/gridbalance-ha/blob/v0.4.0-beta.1/docs/automatic.md)
+
+**Use an isolated Home Assistant test instance, mock entities and simulation only.** The controller is a separate manual install. Active mode can change current limits and stop charging. It has not been tested on physical equipment. The stable v0.3.0 Marketplace card remains read-only.
+
+Try increasing simulated household load and grid import during a mock session. [Share a synthetic scenario](https://github.com/dajpereira/gridbalance-ha/issues/new?template=scenario.md) with your priority, expected response and suggested AC/DC limits before and after the change. Omit private data.
+
+**Em português** · Testa apenas num HA isolado com entidades fictícias e “Simulação sem comandos” selecionada. O controlador experimental instala-se à parte. Indica a prioridade escolhida e as sugestões de corrente antes e depois de aumentar o consumo simulado.
+
 ## Dashboard card · experimental
 
 [Installation and example configuration in English](docs/card.md#english) · [Instalação em português](docs/card.md)
