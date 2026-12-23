@@ -6,13 +6,13 @@ Experimental v0.3.0 · English and Português · MIT · [Guia em português](doc
 
 ## The oven turns on. Which battery waits?
 
-[**Try GridBalance Night in your browser**](https://dajpereira.github.io/gridbalance-ha/night/#en) · [**Experimentar em português**](https://dajpereira.github.io/gridbalance-ha/night/#pt) · [Source · v0.5.0-beta.1](https://github.com/dajpereira/gridbalance-ha/tree/codex/gridbalance-v0.5.0-beta.1)
+[**Try GridBalance Night in your browser**](https://dajpereira.github.io/gridbalance-ha/night/#en) · [**Experimentar em português**](https://dajpereira.github.io/gridbalance-ha/night/#pt) · [Download v0.5.0-beta.1](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.5.0-beta.1)
 
 Try **Fill demo** to map 41 fictional entities and export a Home Assistant simulation package. No account or hardware needed to explore the picker. To test the 11 automations, use an isolated HA instance with mock entities. The browser builds the YAML locally. The package emits proposals without sending device commands.
 
 **Desafio de 1 kW** · No [simulador de potência](https://dajpereira.github.io/gridbalance-ha/), aumenta o consumo da casa e compara as prioridades. No configurador, escolhe **Preencher exemplo** para explorar as entidades. Testa o YAML apenas num HA isolado com entidades fictícias.
 
-[Setup guide · Guia de teste](https://github.com/dajpereira/gridbalance-ha/blob/codex/gridbalance-v0.5.0-beta.1/docs/night-package.md) · [Missing a field? · Falta uma entidade?](https://github.com/dajpereira/gridbalance-ha/issues/new?template=night-beta.md)
+[Setup guide · Guia de teste](https://github.com/dajpereira/gridbalance-ha/blob/v0.5.0-beta.1/docs/night-package.md) · [Missing a field? · Falta uma entidade?](https://github.com/dajpereira/gridbalance-ha/issues/new?template=night-beta.md)
 
 Keep exports private. The [stable v0.3.0 card](https://github.com/dajpereira/gridbalance-ha/releases/tag/v0.3.0) remains read-only.
 
