@@ -1,0 +1,40 @@
+name: Publish GridBalance HA 0.5.1
+on:
+  push:
+    branches: [codex/publish-gridbalance-051]
+    paths: [.github/workflows/release-051.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'dajpereira/gridbalance-ha'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d807ae2139879f67116e9c4e4c127c7f97704c1b
+          persist-credentials: false
+      - run: python3 tools/release.py
+      - name: Publish reviewed main commit
+        working-directory: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: d807ae2139879f67116e9c4e4c127c7f97704c1b
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(gh api repos/dajpereira/gridbalance-ha/commits/main --jq .sha)" = "$TARGET"
+          test "$(gh api repos/dajpereira/gridbalance-ha/releases/latest --jq .tag_name)" = v0.3.0
+          sha256sum -c SHA256SUMS
+          echo '245d3b7bfae25a31e8fdcf688d444af6e281bfc438a25e7c6459560646e2ee72  gridbalance-ha.js' | sha256sum -c -
+          echo '1435d84d0012ebd5b5fc95395e80dd8f4bb8d4cb64575ff555191c0f62148e43  gridbalance-night.html' | sha256sum -c -
+          gh release create v0.5.1 --target "$TARGET" --latest --title 'GridBalance HA v0.5.1 · Whole-home import limit' --notes '## GridBalance HA 0.5.1
+          The dashboard stays read-only. Night computes local proposals for isolated testing with mock entities. No device commands. The whole-home current ceiling now includes domestic load. Improved handling of stale data, EV minimum, margin and restart checks. Includes HA Core regression tests.
+
+          **Upgrade from 0.5.0-beta.1** · Regenerate the YAML. Updating the card alone does not update exported packages. Never wire proposal events to actuators.
+
+          ## Português
+          O cartão continua só de leitura. O Night calcula propostas num HA de ensaio isolado com entidades fictícias, sem comandar equipamentos. Corrigimos o limite de importação total, a validação de leituras e as condições de repartição e retoma. Se usaste a beta, gera novamente o YAML de ensaio. A atualização do cartão não altera as automações da tua instalação. Não ligues os eventos a atuadores.
+
+          [Teste reproduzível / Regression](https://github.com/dajpereira/gridbalance-ha/blob/v0.5.1/docs/night-package.md#regression) · [Feedback com dados fictícios / Report a test case](https://github.com/dajpereira/gridbalance-ha/issues/new?template=night-beta.md)' gridbalance-ha.js gridbalance-ha-v0.5.1.html gridbalance-ha-v0.5.1.zip gridbalance-night.html SHA256SUMS
