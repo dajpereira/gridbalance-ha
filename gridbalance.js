@@ -1,4 +1,4 @@
-/* GridBalance HA 0.1.0 | MIT | Offline, single-phase model. */
+/* GridBalance HA 0.5.1 | MIT | Offline, single-phase model. */
 "use strict";
 
 const GridBalance = (() => {
@@ -52,6 +52,7 @@ const GridBalance = (() => {
     const budget = Math.max(0, c.limitW - houseW);
     const stepW = DC_STEP * c.voltageDC / CONVERSION;
     const floor = c.enabled && budget >= MIN_EV * c.voltageAC ? MIN_EV : 0;
+    if (c.enabled && !floor) return { evA: 0, dcA: 0 };
     const deficit = c.capacityKWh * 10 * c.targetPct - storedWh;
     const maxSteps = deficit > 1e-8 ? c.maxDC / DC_STEP : 0;
     const required = Math.ceil(deficit * 3600 / (STORAGE * secondsLeft * DC_STEP * c.voltageDC));

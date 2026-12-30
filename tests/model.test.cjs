@@ -11,7 +11,10 @@ test("exact room for 6 A at 230 V keeps the car going, one watt less does not", 
     assert.deepEqual(run.samples.slice(0, 4).map(s => s.evA), [0, 0, 0, 6]);
     assert.ok(run.samples.every(s => s.dcA === 0));
     assert.equal(run.peakW, 4000);
-    assert.equal(simulate({...config, houseW: 2621}).evKWh, 0);
+    const paused = simulate({...config, houseW: 2621});
+    assert.equal(paused.evKWh, 0);
+    assert.equal(paused.storedKWh, 0);
+    assert.ok(simulate({...config, houseW:2621,enabled:false}).storedKWh>0);
   }
 });
 

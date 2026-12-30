@@ -34,3 +34,4 @@ secrets*
 /dist/*
 !/dist/gridbalance-ha.js
 /build/
+!/night/roles.json

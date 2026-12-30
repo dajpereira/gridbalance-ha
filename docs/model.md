@@ -1,6 +1,6 @@
 # Model and reproducible experiments
 
-GridBalance HA v0.3.0 applies a deterministic policy to a sequence of ten-second intervals. All examples start at elapsed time zero. The same JavaScript runs in the browser and in the test suite.
+GridBalance HA v0.5.1 applies a deterministic policy to a sequence of ten-second intervals. All examples start at elapsed time zero. The same JavaScript runs in the browser and in the test suite.
 
 ## Power and energy
 
@@ -16,7 +16,7 @@ Household demand excludes both chargers. Battery power in the graph and CSV is m
 
 ## Dispatch
 
-1. Reserve 6 A AC for an authorised EV when the budget allows. Otherwise the EV receives zero. The battery may use the remaining budget.
+1. Reserve 6 A AC for an authorised EV when the budget allows. With an authorised EV and insufficient room for its minimum, both loads pause. Without EV authorisation, the home battery may use the budget.
 2. In **Automatic**, divide the missing stored energy by remaining hours and storage efficiency. Round up to a whole 5 A DC step, subject to the DC limit and the budget. The car gets any remaining whole amperes. The controller recalculates at every step.
 3. If demand rises above budget in automatic mode, first preserve as much of the existing EV current as fits and reduce battery current. On the following steps, recalculate the battery share.
 4. **Car** fills the EV allocation first, then gives the battery any usable remainder. **Battery** requests the maximum battery share first after the EV minimum. Neither policy can force an infeasible target.

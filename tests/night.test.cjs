@@ -2,10 +2,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {advise} = require("../dist/gridbalance-ha.js");
 const stamp = Date.parse("2026-01-10T04:05:00Z");
-function run(settings={},changes={},now=stamp,zone="UTC"){
+function run(settings={},changes={},now=stamp,zone="UTC",extra={}){
   const cfg={capacity_kwh:12,max_ev_a:16,max_dc_w:2500,line_a:25,grid_w:5000,
     target_pct:85,grid_v:230,battery_v:50,load_basis:"included",invert_battery:true};
-  const states={};
+  const states={...extra};
   const initial={grid:[3.61,"kW"],load:[2600],battery:[-940],car:[1840],soc:[48,"%"]};
   for (const [k,[value,unit="W",age=0]] of Object.entries({...initial,...changes})){
     cfg[k]="sensor.demo_"+k;
@@ -76,4 +76,23 @@ test("single-phase budget and step invariants",()=>{
         assert.ok(p.evW+p.batteryW<=p.budget+1e-8);
         if(soc>=85) assert.equal(p.dcA,0);
       }
+});
+
+test("live overrides expire, persistent helpers may remain unchanged",()=>{
+  for (const [key,value,unit] of [["allowed","on",""],["pending","off",""],
+        ["active","on",""],["limit",5000,"W"],["target",85,"%"],
+        ["end","07:00",""],["priority","auto",""]]) {
+    const p=run({}, {[key]:[value,unit,86400]});
+    assert.deepEqual(p,{stop:"stale",key});
+    assert.equal(run({}, {[key]:[value,unit,124]}).stop,undefined);
+  }
+  assert.equal(run({target:"sensor.demo_soc"}).stop,"duplicate");
+  const states={"input_boolean.permission":{state:"on",last_updated:"2025-01-01T00:00:00Z"}};
+  assert.equal(run({allowed:"input_boolean.permission"},{},stamp,"UTC",states).amps,10);
+});
+test("whole installation cap at 20 A includes domestic load",()=>{
+  const p=run({line_a:20,grid_w:6000,max_dc_w:3000,max_ev_a:32,night_priority:"battery"},
+    {grid:[2380],load:[2380],battery:[0],car:[1380]});
+  assert.deepEqual([p.limit,p.base,p.budget,p.amps,p.dcA,Math.round(p.projected)],
+    [4600,1065,3535,6,40,4573]);
 });

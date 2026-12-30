@@ -1,4 +1,4 @@
-// GridBalance HA 0.3.0 | MIT | GridBalance HA contributors
+// GridBalance HA 0.5.1 | MIT | GridBalance HA contributors
 // No external dependencies. Entity IDs belong to each dashboard configuration.
 (() => {
   "use strict";
@@ -96,6 +96,18 @@
       if (c[key] && !["on","off"].includes(get(key,""))) return {stop:"reading",key};
     }
 
+    // Persisted settings (e.g. input_number) may legitimately remain unchanged.
+    // Live measurements and interlocks need a recent report.
+    for (const key of ["active","allowed","pending","limit","target","end","priority"]) {
+      const id=c[key];
+      if (!id) continue;
+      if (ids.has(id)) return {stop:"duplicate",key};
+      ids.add(id);
+      if (!/^(binary_sensor|sensor|switch)\./.test(id)) continue;
+      const s=states[id];
+      const age=(now-Date.parse(s?.last_reported || s?.last_updated))/1000;
+      if (!(age>=-5 && age<c.max_age)) return {stop:"stale",key};
+    }
     const ev = c.active ? get("active","")==="on" : car>=150;
     if (!ev && car>=150) return {stop:"inconsistent"};
     if (c.pending && get("pending","")==="on") return {stop:"pending"};
